@@ -138,7 +138,7 @@ const jsonLd = [
     name: "Vincent Iwuno",
     alternateName: "0xVince",
     url: SITE_URL,
-    image: OG_IMAGE,
+    image: `${SITE_URL}/profile.webp`,
     jobTitle: "Cybersecurity Researcher",
     description:
       "18-year-old cybersecurity researcher from Nigeria specialising in penetration testing, offensive security, and CTF challenges.",

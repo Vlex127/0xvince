@@ -84,6 +84,40 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
         {/* Content */}
         <BlogPostContent content={post.content} />
+
+        {/* Related posts */}
+        {(() => {
+          const related = getPublishedPosts()
+            .filter((p) => p.slug !== post.slug)
+            .slice(0, 3)
+          if (related.length === 0) return null
+          return (
+            <nav className="mt-20 pt-10 border-t border-[var(--border-subtle)]" aria-label="More posts">
+              <p className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] tracking-[0.2em] uppercase mb-6">
+                more from the blog
+              </p>
+              <div className="space-y-4">
+                {related.map((r) => (
+                  <Link
+                    key={r.slug}
+                    href={`/blog/${r.slug}`}
+                    className="group flex items-start gap-3 no-underline"
+                  >
+                    <span className="text-[var(--accent-light)] mt-[3px] transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+                    <span>
+                      <span className="block text-[15px] font-bold tracking-[-0.2px] text-[var(--text-primary)] group-hover:text-[var(--accent-light)] transition-colors duration-200">
+                        {r.title}
+                      </span>
+                      <span className="block font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-tertiary)] mt-1">
+                        {r.publishedAt} · {r.readTime}
+                      </span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          )
+        })()}
       </article>
 
       <script

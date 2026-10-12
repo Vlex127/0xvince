@@ -1,0 +1,4 @@
+Contact: mailto:0xvince@vincentiwuno.me
+Expires: 2027-10-31T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://www.vincentiwuno.me/.well-known/security.txt
