@@ -36,7 +36,7 @@ export function Certifications() {
               {/* Head: badge + issuer */}
               <div className="flex items-start justify-between mb-5">
                 <div className="w-11 h-11 rounded-lg flex items-center justify-center border border-[rgba(108,92,231,0.25)] bg-[rgba(108,92,231,0.10)]">
-                  <FaAward className="text-[var(--accent-light)] text-[18px]" />
+                  <FaAward className="text-[var(--accent-light)] text-[18px]" aria-hidden="true" />
                 </div>
                 <span className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] uppercase px-2.5 py-1 rounded-[4px] border border-[var(--border-subtle)] text-[var(--text-tertiary)] bg-[var(--bg-surface)]">
                   {c.issuer}

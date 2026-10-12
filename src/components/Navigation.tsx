@@ -16,6 +16,7 @@ export function Navigation() {
   return (
     <>
       <nav
+        aria-label="Primary"
         className={`fixed top-0 left-0 right-0 z-[1000] flex items-center justify-between px-6 md:px-12 transition-all duration-500 ${
           scrolled
             ? "py-4 bg-[rgba(5,5,7,0.85)] backdrop-blur-xl border-b border-[var(--border-subtle)]"

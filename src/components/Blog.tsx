@@ -248,7 +248,7 @@ export function Blog() {
                     onChange={e => setEmail(e.target.value)}
                     placeholder="your@email.com"
                     aria-label="email for blog updates"
-                    className="flex-1 md:w-[220px] font-[family-name:var(--font-mono)] text-[12px] px-4 py-3 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-lg text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent-light)] transition-colors duration-200"
+                    className="flex-1 md:w-[220px] font-[family-name:var(--font-mono)] text-[12px] px-4 py-3 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-lg text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--accent-light)] transition-colors duration-200"
                   />
                   <button
                     type="submit"

@@ -90,6 +90,7 @@ function PlatformCard({ p }: { p: typeof platforms[0] }) {
         <div className="flex items-start justify-between mb-5">
           <div
             className="w-10 h-10 rounded-lg flex items-center justify-center text-lg border transition-all duration-300"
+            aria-hidden="true"
             style={{
               background: p.bg,
               borderColor: p.bg,

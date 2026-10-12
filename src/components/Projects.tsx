@@ -97,7 +97,7 @@ function ProjectCard({ project }: { project: Project }) {
               borderColor: cfg.border,
             }}
           >
-            <span className="text-[10px] mt-[1px] shrink-0" style={{ color: cfg.color }}>▶</span>
+            <span className="text-[10px] mt-[1px] shrink-0" style={{ color: cfg.color }} aria-hidden="true">▶</span>
             <p className="font-[family-name:var(--font-mono)] text-[10px] leading-[1.7]" style={{ color: cfg.color }}>
               {impact}
             </p>
@@ -108,7 +108,7 @@ function ProjectCard({ project }: { project: Project }) {
         {isWip && (
           <div className="flex items-center gap-2 rounded-lg px-3 py-2.5 mb-5 border border-dashed border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40">
             <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] leading-[1.7]">
-              🔧 under active development — details coming soon.
+              <span aria-hidden="true">🔧</span> under active development — details coming soon.
             </span>
           </div>
         )}

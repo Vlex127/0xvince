@@ -117,7 +117,7 @@ function ExperienceCard({ exp, index }: { exp: ExperienceItem; index: number }) 
                         key={i}
                         className="flex items-start gap-2.5 text-[12px] text-[var(--text-secondary)] leading-[1.7]"
                       >
-                        <span style={{ color: cfg.color }} className="mt-[5px] text-[8px] shrink-0">▶</span>
+                        <span style={{ color: cfg.color }} className="mt-[5px] text-[8px] shrink-0" aria-hidden="true">▶</span>
                         {h}
                       </li>
                     ))}

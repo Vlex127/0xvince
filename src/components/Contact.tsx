@@ -60,7 +60,7 @@ export function Contact() {
   }
 
   const inputBase =
-    "w-full bg-[var(--bg-base)] border rounded-lg px-4 py-3.5 text-[var(--text-primary)] font-[family-name:var(--font-mono)] text-[13px] outline-none transition-all duration-300 placeholder:text-[var(--text-tertiary)]/50 resize-none"
+    "w-full bg-[var(--bg-base)] border rounded-lg px-4 py-3.5 text-[var(--text-primary)] font-[family-name:var(--font-mono)] text-[13px] transition-all duration-300 placeholder:text-[var(--text-tertiary)]/50 resize-none"
   const inputFocus = (field: string) =>
     focused === field
       ? "border-[var(--accent-light)] shadow-[0_0_0_3px_rgba(108,92,231,0.12),0_0_20px_rgba(108,92,231,0.08)]"
@@ -143,14 +143,14 @@ export function Contact() {
                       className="group flex items-center gap-3.5 font-[family-name:var(--font-mono)] text-[12px] text-[var(--text-tertiary)] no-underline px-3.5 py-2.5 rounded-lg transition-all duration-300 hover:translate-x-1"
                       style={{ "--hover-bg": cfg.bg, "--hover-color": cfg.color } as React.CSSProperties}
                     >
-                      <div className="w-9 h-9 flex items-center justify-center rounded-lg border border-[var(--border-subtle)] text-sm flex-shrink-0 bg-[var(--bg-elevated)] transition-all duration-300 group-hover:border-current group-hover:bg-[var(--hover-bg)] group-hover:text-[var(--hover-color)]">
+                      <div className="w-9 h-9 flex items-center justify-center rounded-lg border border-[var(--border-subtle)] text-sm flex-shrink-0 bg-[var(--bg-elevated)] transition-all duration-300 group-hover:border-current group-hover:bg-[var(--hover-bg)] group-hover:text-[var(--hover-color)]" aria-hidden="true">
                         <link.icon size={18} />
                       </div>
                       <div className="flex flex-col">
                         <span className="text-[11px] opacity-50 capitalize">{link.id}</span>
                         <span className="text-[12px]">{link.label}</span>
                       </div>
-                      <span className="ml-auto text-[10px] opacity-0 group-hover:opacity-60 transition-opacity duration-200">↗</span>
+                      <span className="ml-auto text-[10px] opacity-0 group-hover:opacity-60 transition-opacity duration-200" aria-hidden="true">↗</span>
                     </a>
                   )
                })}
@@ -166,7 +166,7 @@ export function Contact() {
 
             {state === "success" ? (
               <div className="flex flex-col items-center justify-center py-16 text-center">
-                <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-2xl mb-5">
+                <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-2xl mb-5" aria-hidden="true">
                   ✓
                 </div>
                 <h3 className="text-[18px] font-bold mb-2 text-[var(--text-primary)]">Message sent.</h3>
@@ -192,10 +192,11 @@ export function Contact() {
 
                 {/* Email */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] tracking-[0.15em] lowercase">
+                  <label htmlFor="contact-email" className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] tracking-[0.15em] lowercase">
                     your email
                   </label>
                   <input
+                    id="contact-email"
                     type="email"
                     placeholder="you@company.com"
                     value={form.email}
@@ -208,10 +209,11 @@ export function Contact() {
 
                 {/* Subject dropdown */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] tracking-[0.15em] lowercase">
+                  <label htmlFor="contact-subject" className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] tracking-[0.15em] lowercase">
                     subject
                   </label>
                   <select
+                    id="contact-subject"
                     value={form.subject}
                     onChange={e => setForm(p => ({ ...p, subject: e.target.value }))}
                     onFocus={() => setFocused("subject")}
@@ -228,7 +230,7 @@ export function Contact() {
                 {/* Message */}
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] tracking-[0.15em] lowercase">
+                    <label htmlFor="contact-message" className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] tracking-[0.15em] lowercase">
                       message
                     </label>
                     <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)]/50">
@@ -236,6 +238,7 @@ export function Contact() {
                     </span>
                   </div>
                   <textarea
+                    id="contact-message"
                     placeholder="Tell me about your project, the role, or what you need help with..."
                     rows={5}
                     maxLength={500}
