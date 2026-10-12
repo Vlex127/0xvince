@@ -74,7 +74,7 @@ export function Contact() {
       {/* Header */}
       <AnimatedSection>
         <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--accent-light)] tracking-[0.25em] lowercase mb-5 flex items-center gap-3">
-          <span className="text-[var(--text-tertiary)]">//</span> contact
+          <span className="text-[var(--text-tertiary)]">{"//"}</span> contact
         </p>
       </AnimatedSection>
 

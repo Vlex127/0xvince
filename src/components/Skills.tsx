@@ -59,7 +59,7 @@ export function Skills() {
       {/* Section header */}
       <AnimatedSection>
         <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--accent-light)] tracking-[0.25em] lowercase mb-5 flex items-center gap-3">
-          <span className="text-[var(--text-tertiary)]">//</span> technical skills
+          <span className="text-[var(--text-tertiary)]">{"//"}</span> technical skills
           <span className="text-[var(--text-tertiary)]/40">— {skills.length} categories</span>
         </p>
       </AnimatedSection>

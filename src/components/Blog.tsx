@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { AnimatedSection } from "./AnimatedSection"
 import { blogPosts, getPublishedPosts, getUpcomingPosts, type BlogPost } from "@/lib/blog"
 import { Badge } from "./Badge"
@@ -173,7 +174,7 @@ export function Blog() {
       {/* ── HEADER ── */}
       <AnimatedSection>
         <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--accent-light)] tracking-[0.25em] lowercase mb-5 flex items-center gap-3">
-          <span className="text-[var(--text-tertiary)]">//</span> blog
+          <span className="text-[var(--text-tertiary)]">{"//"}</span> blog
           <span className="text-[var(--text-tertiary)]/40">— {blogPosts.length} posts · {published.length} published</span>
         </p>
       </AnimatedSection>
@@ -276,12 +277,12 @@ export function Blog() {
       <AnimatedSection delay={0.1}>
         <div className="mt-10 flex items-center justify-between flex-wrap gap-4">
           <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-tertiary)] tracking-[0.1em]">
-            <a
+            <Link
               href="/blog"
               className="text-[var(--accent-light)] hover:underline underline-offset-2"
             >
               view all posts ↗
-            </a>
+            </Link>
             <span className="mx-2 text-[var(--text-tertiary)]/40">·</span>
             follow{" "}
             <a

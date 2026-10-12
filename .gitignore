@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# certificate (personal document, not served)
+/public/Credentials - VINCENTIWUNO-6270 _ Microsoft Learn.pdf
+
+# local tool settings
+/.qoder/
+

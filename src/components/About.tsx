@@ -65,7 +65,7 @@ export function About() {
     <section id="about" className="py-[120px] px-6 md:px-12 bg-[var(--bg-surface)]">
       <AnimatedSection>
         <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--accent-light)] tracking-[0.25em] lowercase mb-5 flex items-center gap-3">
-          <span className="text-[var(--text-tertiary)]">//</span> about me
+          <span className="text-[var(--text-tertiary)]">{"//"}</span> about me
         </p>
       </AnimatedSection>
 

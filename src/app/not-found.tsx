@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 
 const LINES = [
   { prefix: "$", text: "nmap -sV vincentiwuno.me/???", delay: 0 },
@@ -58,14 +59,14 @@ export default function NotFound() {
         </div>
 
         {/* Back link */}
-        <a
+        <Link
           href="/"
           className={`mt-8 inline-flex items-center gap-2 font-[family-name:var(--font-mono)] text-[12px] text-[var(--accent-light)] tracking-[0.08em] no-underline hover:underline underline-offset-4 transition-opacity duration-500 ${
             visible >= LINES.length ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
         >
           ← back to home
-        </a>
+        </Link>
       </div>
     </div>
   )

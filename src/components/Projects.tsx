@@ -166,7 +166,7 @@ export function Projects() {
 
       <AnimatedSection>
         <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--accent-light)] tracking-[0.25em] lowercase mb-5 flex items-center gap-3">
-          <span className="text-[var(--text-tertiary)]">//</span> projects
+          <span className="text-[var(--text-tertiary)]">{"//"}</span> projects
           <span className="text-[var(--text-tertiary)]/40">— {projects.length} total · {wipProjects.length} in progress</span>
         </p>
       </AnimatedSection>

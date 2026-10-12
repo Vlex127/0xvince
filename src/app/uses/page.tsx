@@ -116,7 +116,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <section className="mb-14">
       <h2 className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-tertiary)] tracking-[0.2em] lowercase mb-5 flex items-center gap-3">
-        <span className="text-[var(--accent-light)]">//</span> {title}
+        <span className="text-[var(--accent-light)]">{"//"}</span> {title}
       </h2>
       {children}
     </section>

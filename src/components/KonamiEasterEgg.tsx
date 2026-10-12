@@ -27,10 +27,15 @@ export function KonamiEasterEgg() {
   const [lines, setLines] = useState(0)
   const progress = useRef(0)
 
+  const close = () => {
+    setShow(false)
+    setLines(0)
+  }
+
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
       if (show) {
-        if (e.code === "Escape") setShow(false)
+        if (e.code === "Escape") close()
         return
       }
 
@@ -50,7 +55,7 @@ export function KonamiEasterEgg() {
   }, [show])
 
   useEffect(() => {
-    if (!show) { setLines(0); return }
+    if (!show) return
     const timers = TERMINAL_LINES.map((_, i) =>
       setTimeout(() => setLines(i + 1), 200 + i * 180)
     )
@@ -62,7 +67,7 @@ export function KonamiEasterEgg() {
   return (
     <div
       className="fixed inset-0 z-[9999] bg-[rgba(5,5,7,0.92)] backdrop-blur-md flex items-center justify-center p-6"
-      onClick={() => setShow(false)}
+      onClick={() => close()}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -79,7 +84,7 @@ export function KonamiEasterEgg() {
             </span>
           </div>
           <button
-            onClick={() => setShow(false)}
+            onClick={() => close()}
             className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors bg-transparent border-none cursor-pointer"
           >
             esc
