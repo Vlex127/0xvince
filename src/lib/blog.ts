@@ -756,8 +756,8 @@ The full config is reproducible in under an hour on a fresh Kali install. Every 
   },
   {
     slug: "gophish-lab-simulating-phishing-campaigns",
-    title: "GoPhish Lab: Simulating a Phishing Campaign End-to-End",
-    desc: "Setting up GoPhish, crafting convincing lure emails, building credential-capture landing pages, and what the data tells you about human vulnerability.",
+    title: "GoPhish Lab: Testing a Phishing Telemetry Pipeline End-to-End",
+    desc: "Setting up GoPhish on Kali against self-owned test mailboxes — configuring SMTP relays, tracking pixels, credential-capture handlers, and the log artifacts SOC analysts look for.",
     publishedAt: "2026-06-25",
     readTime: "9 min read",
     domain: "offensive",
@@ -845,31 +845,28 @@ Templates use GoTemplate variables — \`{{ .Email.FirstName }}\`, \`{{ .BaseURL
 
 Make the single-target link red in the preview (there's a checkbox) so you can eyeball where it actually points.
 
-## Step 4: Launch and What the Data Shows
+## Step 4: Testing the Telemetry Funnel Against My Own Mailboxes
 
-A campaign moves each target through a lifecycle: *email sent → opened → clicked → data submitted → reported*. Watch those stages convert in the dashboard.
+Because this lab was run **exclusively against test mailboxes I own and clicked myself**, the dashboard percentages don't measure human susceptibility — and I'm not going to pretend self-clicks are a behavioural study.
 
-The interesting part is that success rate is almost entirely a function of message design, not the technical plumbing. Urgency ("your password expires today"), correct branding, and a plausible sender move the numbers far more than anything on the server side.
+What a self-owned lab run *does* verify cleanly is every technical stage of the pipeline and the exact telemetry each step leaves behind:
 
-My lab run — 45 targets, all mailboxes I control — came out like this:
-
-| Stage | Count | Rate |
-|---|---:|---:|
-| Email sent | 45 | 100% |
-| Opened | 33 | 73.3% |
-| Clicked | 28 | 62.2% |
-| Data submitted | 24 | 53.3% |
-| Reported | 0 | 0% |
+| Stage | Trigger Verified in Lab | Artifact Visible to a Defender |
+|---|---|---|
+| Email sent | Postfix → Brevo relay delivers to inbox | \`MAIL FROM\`, \`Return-Path\`, and \`DKIM-Signature\` \`d=\` domain |
+| Email opened | Mail client loads auto-injected \`1x1\` tracking pixel | External image GET request carrying a unique \`rid=\` parameter |
+| Link clicked | Target follows GoPhish-rewritten \`{{ .BaseURL }}\` URL | Proxy/DNS log hitting a non-brand domain with tracking query string |
+| Form submitted | Cloned login POSTs to \`/submit?{{ .GUID }}\`, then redirects | HTTP POST containing form fields to an unrecognised host followed by 302 to the real site |
 
 ## Defensive Takeaways
 
 - **Check the sending domain, not the display name.** The "From" *label* is free text; the actual \`MAIL FROM\` and DKIM \`d=\` domain are the truth — which is exactly what SPF/DKIM/DMARC exist to expose.
-- **Hover before clicking.** The rewritten \`{{ .BaseURL }}\` link is the tell in a real attack.
-- **A submission is a breach.** If the landing page looked like a real login and credentials hit an unfamiliar server, the protocol is: change the password from a *known-good* device, then check for active sessions.
+- **Inspect rewritten links and query tokens.** The \`{{ .BaseURL }}\` host and per-recipient tracking token (\`rid=\` / \`GUID\`) stand out immediately in both hover previews and web-proxy logs.
+- **Treat a credential POST to a third-party host as a full account compromise.** The response playbook is: revoke active sessions/refresh tokens, rotate the password from a known-good device, and check sign-in logs for anomalous IP/ASN follow-ups.
 
 ## What I Learned
 
-A 53% credential-submission rate against a *plausible* login page is uncomfortable — and that's with a self-aware audience in a lab. It's tempting to think "no one would click that"; the dashboard says otherwise. The infrastructure gets your mail delivered; the *content* gets your click and the submission.
+Running GoPhish end to end on my own infrastructure stripped away the mystery on both sides. Delivery depends entirely on clean SMTP authentication (SPF/DKIM/DMARC and relay reputation), and seeing every HTTP request GoPhish generates makes it much easier to spot phishing infrastructure and credential-harvesting POSTs when triaging alerts in a SOC.
 `,
   },
   {

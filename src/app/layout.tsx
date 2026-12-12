@@ -20,7 +20,7 @@ const OG_IMAGE = `${SITE_URL}/og.png`;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Vincent Iwuno (0xVince) — Cybersecurity Engineer & SOC Analyst",
+    default: "Vincent Iwuno (0xVince) — CS Student · SC-200 · SOC & AppSec",
     template: "%s | 0xVince",
   },
   description:
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: "Vincent Iwuno — 0xVince",
-    title: "Vincent Iwuno (0xVince) — Cybersecurity Engineer & SOC Analyst",
+    title: "Vincent Iwuno (0xVince) — CS Student · SC-200 · SOC & AppSec",
     description:
       "Microsoft SC-200 certified cybersecurity practitioner shipping open-source SOAR & AppSec tooling (SOAR-lite, supa-scan, SecureOps MCP). Open to internships and security roles.",
     images: [
@@ -88,7 +88,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@0xvince1",
     creator: "@0xvince1",
-    title: "Vincent Iwuno (0xVince) — Cybersecurity Engineer & SOC Analyst",
+    title: "Vincent Iwuno (0xVince) — CS Student · SC-200 · SOC & AppSec",
     description:
       "Microsoft SC-200 certified security practitioner building SOAR-lite, supa-scan, and SecureOps MCP. Open to remote security internships and roles.",
     images: [OG_IMAGE],
@@ -143,7 +143,7 @@ const jsonLd = [
     alternateName: "0xVince",
     url: SITE_URL,
     image: `${SITE_URL}/profile.webp`,
-    jobTitle: "Cybersecurity Engineer & SOC Analyst",
+    jobTitle: "CS Student & Security Practitioner (SC-200)",
     description:
       "Microsoft SC-200 certified cybersecurity practitioner and Computer Science undergraduate building open-source incident response and AppSec tooling.",
     address: {
@@ -155,7 +155,7 @@ const jsonLd = [
       "https://github.com/Vlex127",
       "https://x.com/0xvince1",
       "https://linkedin.com/in/vincentiwuno",
-      "https://instagram.com/vincent_iwuno",
+      "https://www.instagram.com/0xvince1",
       "https://tryhackme.com/p/0xvince",
       "https://hackerdna.com/users/vlex127",
     ],
@@ -174,7 +174,7 @@ const jsonLd = [
     ],
     hasOccupation: {
       "@type": "Occupation",
-      name: "Cybersecurity Engineer",
+      name: "Computer Science Student & Security Practitioner",
       occupationLocation: {
         "@type": "Country",
         name: "Nigeria",

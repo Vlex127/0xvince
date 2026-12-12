@@ -1,14 +1,15 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { AnimatedSection } from "./AnimatedSection"
 import { contactLinks } from "@/lib/data"
 import { TerminalWindow } from "./TerminalWindow"
 const SUBJECTS = [
+  "web project",
+  "security internship / role",
   "security consultation",
   "penetration testing inquiry",
   "ctf collaboration",
-  "job opportunity",
   "just saying hi",
   "other",
 ]
@@ -29,6 +30,17 @@ export function Contact() {
   const [state, setState] = useState<FormState>("idle")
   const [sendMode, setSendMode] = useState<SendMode>("api")
   const [focused, setFocused] = useState<string | null>(null)
+
+  useEffect(() => {
+    function onSelectTopic(e: Event) {
+      const detail = (e as CustomEvent<string>).detail
+      if (detail && SUBJECTS.includes(detail)) {
+        setForm(p => ({ ...p, subject: detail }))
+      }
+    }
+    window.addEventListener("select-contact-topic", onSelectTopic)
+    return () => window.removeEventListener("select-contact-topic", onSelectTopic)
+  }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -92,7 +104,7 @@ export function Contact() {
 
           <AnimatedSection delay={0.2}>
             <p className="text-[14px] text-[var(--text-secondary)] leading-[2] mb-10 max-w-[400px]">
-              Have a security concern, want to collaborate on a CTF, or exploring a hire?
+              Need a website or mobile app built, hiring for a security internship or role, or want to collaborate on a CTF?
               I read every message and reply within 24 hours.
             </p>
           </AnimatedSection>
@@ -108,7 +120,7 @@ export function Contact() {
                   available for work
                 </p>
                 <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-tertiary)] leading-[1.7]">
-                  open to security roles, freelance pentesting, CTF teams &amp; internships · remote
+                  open to freelance web/mobile builds, security internships &amp; entry-level roles · remote
                 </p>
               </div>
             </div>
@@ -121,7 +133,7 @@ export function Contact() {
                 <p><span className="text-[var(--accent-light)]">$</span> <span className="text-[var(--text-secondary)]">ping</span> 0xvince@vincentiwuno.me</p>
                 <p className="pl-2">→ response time: <span className="text-emerald-400">&lt; 24h</span></p>
                 <p className="mt-2"><span className="text-[var(--accent-light)]">$</span> <span className="text-[var(--text-secondary)]">best for</span></p>
-                <p className="pl-2">→ security consulting · collaborations · opportunities</p>
+                <p className="pl-2">→ web/mobile builds · security roles · collaborations</p>
               </TerminalWindow>
             </div>
           </AnimatedSection>

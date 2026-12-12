@@ -1,27 +1,25 @@
 # Vincent Iwuno (0xVince)
 
-Microsoft SC-200 certified cybersecurity practitioner, open-source security tooling author, and Computer Science undergraduate (Lagos State University, 4.58/5.0 CGPA) based in Lagos, Nigeria (open to fully remote work). Works across SOC operations / detection engineering, application security (AppSec / DevSecOps), security automation, and offensive testing. Ranked #1 in Nigeria (Senior rank) on HackerDNA and active on TryHackMe and HackTheBox. Open to cybersecurity internships, entry-level, and remote security roles.
+Computer Science undergraduate (Lagos State University, 4.58/5.0 CGPA), Microsoft SC-200 certified Security Operations Analyst, and full-stack developer based in Lagos, Nigeria (open to fully remote work). Works across SOC operations / detection engineering, application security (AppSec / DevSecOps), security automation, and freelance web/mobile product builds. Ranked #1 in Nigeria (Senior rank) on HackerDNA and active on TryHackMe and HackTheBox.
 
 ## Credentials
 
 - Microsoft Certified: Security Operations Analyst Associate (SC-200), earned Aug 2026 (Credential ID 55BB268B0197DF6A)
 - B.Sc. Computer Science, Lagos State University (LASU), expected 2028 (CGPA 4.58/5.0)
 
-## Core Focus Areas
-
-- SOC & Detection Engineering: Microsoft Sentinel, Microsoft Defender XDR, KQL threat hunting, SIEM/SOAR workflows, incident response, MITRE ATT&CK
-- Application Security & DevSecOps: OWASP Top 10, SQL AST static analysis (libpg-query), Python AST auditing, SARIF 2.1.0, Supabase Row-Level Security, GitHub Actions CI security gates
-- Offensive Security & Labs: Burp Suite, Nmap, SQLmap, Metasploit, GoPhish, privilege escalation, Bluetooth RFCOMM/HFP analysis
-- Full-Stack Engineering: Next.js, React, TypeScript, React Native, Flutter, Python, FastAPI, Supabase/PostgreSQL
-
-## Key Open-Source & Security Projects
+## Security Projects
 
 - SOAR-lite (github.com/Vlex127/Soar-lite) — Self-hosted FastAPI + SQLite incident response engine with journald ingestion, VirusTotal/AbuseIPDB enrichment (24h cache, fail-safe backoff), YAML playbooks, HMAC-signed human-in-the-loop approvals, and a privilege-separated root nftables helper (382 automated tests, MIT)
 - supa-scan (github.com/Vlex127/supa-scan) — Parser-based (libpg-query) Supabase RLS and secret scanner with masked evidence, deterministic JSON and SARIF 2.1.0 output, and a SHA-pinned GitHub Action (115+ automated tests, MIT)
 - SecureOps MCP (github.com/Vlex127/secureops-mcp) — Local-first Model Context Protocol security auditing server combining Regex, Python AST, File, and Dependency analyzers with path-traversal protection and SARIF v2.1.0 export
 - Custom SMTP Mail Server — Postfix + Brevo smarthost relay with aligned SPF, OpenDKIM, and DMARC (100% inbox rate, 0/20 spam)
-- Network Recon Automation Toolkit — Python + Nmap XML parser and automated SMTP reporting pipeline
-- Phishing Awareness Lab — Controlled GoPhish simulation lab on self-owned mailboxes
+- GoPhish Simulation & Telemetry Lab — Isolated GoPhish deployment run exclusively on self-owned test mailboxes to study SMTP authentication, tracking pixels, link rewriting, and defensive log indicators
+
+## Live Web & Mobile Builds (Available for Hire)
+
+- SEO Auditor (https://seo-vincent.vercel.app) — Live Next.js web application for auditing website SEO, deployed on Vercel
+- Smart House (https://smarthouseng.com) — Main developer for the Flutter mobile app (Riverpod, GoRouter), UI redesign, and domain email infrastructure
+- Sophia Ukoni (https://sophiaukoni.com) — Paid freelance client website built with Next.js, TypeScript, Tailwind CSS, and deployed on Vercel
 
 ## Published Technical Writing (vincentiwuno.me/blog)
 
@@ -31,7 +29,7 @@ Microsoft SC-200 certified cybersecurity practitioner, open-source security tool
 - Practical KQL Threat Hunting Queries Mapped to MITRE ATT&CK (SC-200 Notes)
 - Mapping the Bluetooth Attack Surface of Consumer Earbuds on Kali Linux
 - Building a Production Mail Server on Kali Linux from Scratch
-- GoPhish Lab: Simulating a Phishing Campaign End-to-End
+- GoPhish Lab: Testing a Phishing Telemetry Pipeline End-to-End
 - SPF, DKIM, DMARC — What They Actually Do and How to Break Them
 
 ## Contact
@@ -43,3 +41,4 @@ Microsoft SC-200 certified cybersecurity practitioner, open-source security tool
 - HackerDNA: https://hackerdna.com/users/vlex127
 - TryHackMe: https://tryhackme.com/p/0xvince
 - X/Twitter: https://x.com/0xvince1
+- Instagram: https://www.instagram.com/0xvince1

@@ -41,7 +41,7 @@ export function Hero() {
         {/* Role label */}
         <p className="font-[family-name:var(--font-mono)] text-xs text-[var(--accent-light)] tracking-[0.22em] lowercase mb-6 flex items-center gap-3">
           <span className="w-8 h-px bg-[var(--accent-light)]" />
-          security engineer · soc analyst · pentester
+          cs student · sc-200 · soc &amp; appsec
         </p>
 
         {/* Name */}

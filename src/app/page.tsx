@@ -5,6 +5,7 @@ import { Skills } from "@/components/Skills"
 import { Certifications } from "@/components/Certifications"
 import { Experience } from "@/components/Experience"
 import { Projects } from "@/components/Projects"
+import { HireMe } from "@/components/HireMe"
 import { CTF } from "@/components/CTF"
 import { Blog } from "@/components/Blog"
 import { Contact } from "@/components/Contact"
@@ -35,6 +36,8 @@ export default function Home() {
         <Experience />
         <Divider />
         <Projects />
+        <Divider />
+        <HireMe />
         <Divider />
         <CTF />
         <Divider />

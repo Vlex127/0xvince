@@ -116,32 +116,46 @@ function ProjectCard({ project }: { project: Project }) {
 
         {/* Footer: writeup + repo links */}
         <div className="flex items-center justify-between gap-3 pt-4 border-t border-[var(--border-subtle)]">
-          {articleSlug ? (
-            <Link
-              href={`/blog/${articleSlug}`}
-              className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-secondary)] hover:text-[var(--accent-light)] tracking-[0.08em] transition-colors duration-200 no-underline"
-            >
-              read writeup →
-            </Link>
+          {link ? (
+            <>
+              {articleSlug ? (
+                <Link
+                  href={`/blog/${articleSlug}`}
+                  className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-secondary)] hover:text-[var(--accent-light)] tracking-[0.08em] transition-colors duration-200 no-underline"
+                >
+                  read writeup →
+                </Link>
+              ) : (
+                <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] tracking-[0.12em] uppercase">
+                  project {project.num}
+                </span>
+              )}
+              <a
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.1em] transition-colors duration-200 hover:underline underline-offset-2"
+                style={{ color: domainCfg.color }}
+              >
+                github ↗
+              </a>
+            </>
+          ) : articleSlug ? (
+            <>
+              <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] tracking-[0.12em] uppercase">
+                documented proof
+              </span>
+              <Link
+                href={`/blog/${articleSlug}`}
+                className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] transition-colors duration-200 hover:underline underline-offset-2 no-underline"
+                style={{ color: domainCfg.color }}
+              >
+                read walkthrough →
+              </Link>
+            </>
           ) : (
             <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] tracking-[0.12em] uppercase">
               project {project.num}
-            </span>
-          )}
-
-          {link ? (
-            <a
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.1em] transition-colors duration-200 hover:underline underline-offset-2"
-              style={{ color: domainCfg.color }}
-            >
-              view ↗
-            </a>
-          ) : (
-            <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] opacity-60 tracking-[0.1em]">
-              local lab
             </span>
           )}
         </div>

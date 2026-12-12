@@ -45,10 +45,10 @@ export const navLinks = [
   { label: "credentials", href: "#credentials" },
   { label: "experience", href: "#experience" },
   { label: "projects", href: "#projects" },
+  { label: "hire", href: "#hire" },
   { label: "ctf", href: "#ctf" },
   { label: "blog", href: "/blog" },
   { label: "contact", href: "#contact" },
-  { label: "uses", href: "/uses" },
 ]
 
 // ─────────────────────────────────────────
@@ -143,7 +143,7 @@ export const experience: ExperienceItem[] = [
       "Built SOAR-lite: a FastAPI + SQLite incident response engine that ingests SSH alerts via journald, enriches IPs with VirusTotal and AbuseIPDB (24h cache, fail-safe backoff), and gates nftables containment behind single-use HMAC-signed approvals (382 automated tests)",
       "Built supa-scan: a TypeScript/libpg-query SQL AST scanner detecting missing Supabase Row-Level Security, exposed service_role keys, and committed secrets with masked evidence, deterministic JSON/SARIF 2.1.0 output, and a SHA-pinned GitHub Action (115+ tests)",
       "Built SecureOps MCP: a local-first Model Context Protocol security auditor combining regex, Python AST, file, and dependency analyzers with SARIF v2.1.0 reporting so source code never leaves the host",
-      "Deployed an authenticated Postfix + Brevo SMTP stack on vincentiwuno.me passing SPF, DKIM, and DMARC with 100% inbox delivery (0/20 spam), plus controlled GoPhish awareness labs and Python/Nmap XML reporting automation",
+      "Deployed an authenticated Postfix + Brevo SMTP stack on vincentiwuno.me passing SPF, DKIM, and DMARC with 100% inbox delivery (0/20 spam), plus a self-hosted GoPhish lab on test mailboxes to study phishing delivery and detection signals",
       "Conducted Bluetooth attack-surface analysis on personal hardware using Kali Linux, bluetoothctl, and RFCOMM/HFP AT commands",
     ],
     skills: ["Python", "TypeScript", "FastAPI", "libpg-query", "SARIF 2.1.0", "nftables", "MCP", "Postfix", "GoPhish", "Nmap"],
@@ -266,35 +266,61 @@ export const projects: Project[] = [
     num: "04",
     title: "Custom SMTP Mail Server & Auth Stack",
     domain: "infra",
-    desc: "Production outbound mail architecture built from scratch using Postfix and a Brevo smarthost relay on Kali Linux, with aligned SPF, OpenDKIM cryptographic signing, and DMARC quarantine policy on vincentiwuno.me. Built to verify email authentication handshakes and failure modes at the raw header level.",
+    desc: "Production outbound mail architecture built from scratch using Postfix and a Brevo smarthost relay on Kali Linux, with aligned SPF, OpenDKIM cryptographic signing, and DMARC quarantine policy on vincentiwuno.me. Documented with raw DNS lookups and Gmail Authentication-Results headers.",
     impact: "SPF, DKIM, and DMARC all pass — 0/20 test emails hit spam across Gmail, Outlook, and ProtonMail.",
     stack: ["Postfix", "OpenDKIM", "Brevo", "DNS", "SPF / DKIM / DMARC", "Kali Linux"],
     status: "live",
     screenshot: "/projects/smtp.svg",
-    link: "https://www.vincentiwuno.me",
     articleSlug: "building-a-production-mail-server-on-kali-linux",
   },
   {
     num: "05",
-    title: "Network Recon Automation Toolkit",
+    title: "GoPhish Simulation & Telemetry Lab",
     domain: "offensive",
-    desc: "Python and Bash automation pipeline wrapping Nmap service/version scans, parsing raw XML output into structured host-and-port summaries, and dispatching formatted reports automatically over authenticated SMTP — eliminating manual scan formatting during lab engagements.",
-    impact: "Single-command scan-to-report pipeline — Nmap XML parsed and emailed cleanly in seconds.",
-    stack: ["Python", "Nmap", "Bash", "XML Parsing", "SMTP"],
-    status: "active",
-    screenshot: "/projects/recon.svg",
-    link: "https://github.com/Vlex127",
-  },
-  {
-    num: "06",
-    title: "Phishing Awareness Simulation Lab",
-    domain: "offensive",
-    desc: "Controlled GoPhish deployment run exclusively against self-owned lab mailboxes to study phishing mechanics end to end — authenticated sending domains, lure framing, credential-capture landing pages, and click/submission telemetry to inform defensive detection and user awareness.",
-    impact: "45-target controlled lab run: 73% opened, 62% clicked, 53% credential submissions — documented with defensive controls.",
-    stack: ["GoPhish", "SMTP", "HTML / CSS", "Python", "Email Security"],
+    desc: "Isolated GoPhish deployment on Kali Linux run exclusively against my own test mailboxes to inspect phishing mechanics end to end — SMTP relay setup, tracking pixels, link rewriting, credential-capture forms, and the HTTP/header indicators SOC analysts use to detect them.",
+    impact: "Verified full telemetry funnel (authenticated delivery → open pixel → rewritten link → capture & redirect) on self-owned test accounts.",
+    stack: ["GoPhish", "SMTP", "HTML / CSS", "Kali Linux", "Email Security"],
     status: "lab",
     screenshot: "/projects/phishing.svg",
     articleSlug: "gophish-lab-simulating-phishing-campaigns",
+  },
+]
+
+// ─────────────────────────────────────────
+// CLIENT & WEB BUILDS (HIRE ME TO BUILD)
+// ─────────────────────────────────────────
+export type ClientProject = {
+  title: string
+  category: string
+  url: string
+  displayUrl: string
+  desc: string
+  stack: string[]
+}
+export const clientProjects: ClientProject[] = [
+  {
+    title: "SEO Auditor",
+    category: "Web App · SaaS Tool",
+    url: "https://seo-vincent.vercel.app",
+    displayUrl: "seo-vincent.vercel.app",
+    desc: "Live Next.js web application for auditing website SEO metadata, headings, and technical signals, built and deployed on Vercel.",
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vercel"],
+  },
+  {
+    title: "Smart House",
+    category: "Mobile App & Email Infra",
+    url: "https://smarthouseng.com",
+    displayUrl: "smarthouseng.com",
+    desc: "Main developer for the Smart House Flutter mobile app (Riverpod state management, GoRouter navigation), full UI redesign, and domain email setup.",
+    stack: ["Flutter", "Dart", "Riverpod", "GoRouter", "Domain Email"],
+  },
+  {
+    title: "Sophia Ukoni",
+    category: "Client Web Build",
+    url: "https://sophiaukoni.com",
+    displayUrl: "sophiaukoni.com",
+    desc: "Paid freelance web application built with responsive layouts, clean typography, and production deployment on Vercel.",
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vercel"],
   },
 ]
 
@@ -345,5 +371,5 @@ export const contactLinks = [
   { id: "tryhackme", icon: SiTryhackme,  label: "tryhackme.com/p/0xvince",      href: "https://tryhackme.com/p/0xvince" },
   { id: "hackthebox",icon: SiHackthebox, label: "profile.hackthebox.com",       href: "https://profile.hackthebox.com/profile/019fd33f-258c-71d2-8510-62d5bcd48ccc" },
   { id: "hackerdna", icon: FaTrophy,     label: "hackerdna.com/users/vlex127",  href: "https://hackerdna.com/users/vlex127" },
-  { id: "instagram", icon: FaInstagram,  label: "@0xvince",                     href: "https://instagram.com/vincent_iwuno" },
+  { id: "instagram", icon: FaInstagram,  label: "@0xvince1",                    href: "https://www.instagram.com/0xvince1" },
 ]
