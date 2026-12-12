@@ -1,6 +1,10 @@
+"use client"
+
+import { useState } from "react"
+import Link from "next/link"
 import { AnimatedSection } from "./AnimatedSection"
 import { Badge } from "./Badge"
-import { projects, type Project } from "@/lib/data"
+import { DOMAIN_META, projects, type Project, type SecurityDomain } from "@/lib/data"
 
 const STATUS_CONFIG = {
   live:   { label: "Live",        color: "rgba(52,211,153,1)",  bg: "rgba(52,211,153,0.10)", border: "rgba(52,211,153,0.20)", dot: true  },
@@ -9,39 +13,30 @@ const STATUS_CONFIG = {
   wip:    { label: "In Progress", color: "rgba(96,165,250,1)",  bg: "rgba(96,165,250,0.10)", border: "rgba(96,165,250,0.20)", dot: true  },
 } as const
 
+const DOMAIN_FILTERS: Array<{ id: "all" | SecurityDomain; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "secops", label: DOMAIN_META.secops.label },
+  { id: "appsec", label: DOMAIN_META.appsec.label },
+  { id: "offensive", label: DOMAIN_META.offensive.label },
+  { id: "infra", label: DOMAIN_META.infra.label },
+]
+
 function ProjectCard({ project }: { project: Project }) {
   const cfg = STATUS_CONFIG[project.status]
-  const isWip = project.status === "wip"
-  const { link, impact, screenshot } = project
+  const domainCfg = DOMAIN_META[project.domain]
+  const { link, impact, screenshot, articleSlug } = project
 
   return (
-    <div
-      className={`group relative border rounded-xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 ${
-        isWip
-          ? "bg-[var(--bg-surface)]/50 border-dashed border-[var(--border-subtle)]"
-          : "bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:shadow-[0_20px_60px_rgba(0,0,0,0.4),0_0_0_1px_rgba(108,92,231,0.12)]"
-      }`}
-    >
+    <div className="group relative border rounded-xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:shadow-[0_20px_60px_rgba(0,0,0,0.4),0_0_0_1px_rgba(108,92,231,0.12)]">
       {/* Top accent line */}
       <div
         className="absolute top-0 left-0 right-0 h-[2px] scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"
-        style={{ background: `linear-gradient(to right, ${cfg.color}, transparent)` }}
+        style={{ background: `linear-gradient(to right, ${domainCfg.color}, transparent)` }}
       />
 
-      {/* WIP diagonal watermark */}
-      {isWip && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
-          <span
-            className="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.35em] uppercase rotate-[-35deg] opacity-[0.04] text-[var(--text-primary)] whitespace-nowrap text-[80px] font-black"
-          >
-            soon
-          </span>
-        </div>
-      )}
-
       {/* Screenshot */}
-      {screenshot && !isWip && (
-        <div className="relative h-[150px] overflow-hidden shrink-0 group-hover:scale-[1.02] transition-transform duration-500 origin-top">
+      {screenshot && (
+        <div className="relative h-[155px] overflow-hidden shrink-0 group-hover:scale-[1.02] transition-transform duration-500 origin-top">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={screenshot}
@@ -55,14 +50,17 @@ function ProjectCard({ project }: { project: Project }) {
 
       <div className="relative z-10 p-7 flex flex-col h-full">
         {/* Header */}
-        <div className="flex items-start justify-between mb-5">
+        <div className="flex items-start justify-between gap-2 mb-5">
           {/* Big number */}
-          <div className="font-[family-name:var(--font-mono)] text-[52px] font-extrabold leading-none tracking-[-3px] text-[var(--border-subtle)] transition-colors duration-300 select-none group-hover:text-[var(--accent-light)]/20">
+          <div className="font-[family-name:var(--font-mono)] text-[48px] font-extrabold leading-none tracking-[-3px] text-[var(--border-subtle)] transition-colors duration-300 select-none group-hover:text-[var(--accent-light)]/20">
             {project.num}
           </div>
 
-          {/* Status badge */}
-          <div className="flex flex-col items-end gap-1.5 mt-1">
+          {/* Domain + Status badges */}
+          <div className="flex flex-wrap justify-end items-center gap-1.5 mt-1">
+            <Badge color={domainCfg.color} bg={domainCfg.bg}>
+              {domainCfg.shortLabel}
+            </Badge>
             <Badge color={cfg.color} bg={cfg.bg} dot={cfg.dot}>
               {cfg.label}
             </Badge>
@@ -89,27 +87,18 @@ function ProjectCard({ project }: { project: Project }) {
         </p>
 
         {/* Impact callout */}
-        {impact && !isWip && (
+        {impact && (
           <div
             className="flex items-start gap-2 rounded-lg px-3 py-2.5 mb-5 border"
             style={{
-              background: cfg.bg,
-              borderColor: cfg.border,
+              background: domainCfg.bg,
+              borderColor: domainCfg.border,
             }}
           >
-            <span className="text-[10px] mt-[1px] shrink-0" style={{ color: cfg.color }} aria-hidden="true">▶</span>
-            <p className="font-[family-name:var(--font-mono)] text-[10px] leading-[1.7]" style={{ color: cfg.color }}>
+            <span className="text-[10px] mt-[1px] shrink-0" style={{ color: domainCfg.color }} aria-hidden="true">▶</span>
+            <p className="font-[family-name:var(--font-mono)] text-[10px] leading-[1.7]" style={{ color: domainCfg.color }}>
               {impact}
             </p>
-          </div>
-        )}
-
-        {/* WIP placeholder */}
-        {isWip && (
-          <div className="flex items-center gap-2 rounded-lg px-3 py-2.5 mb-5 border border-dashed border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40">
-            <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] leading-[1.7]">
-              <span aria-hidden="true">🔧</span> under active development — details coming soon.
-            </span>
           </div>
         )}
 
@@ -125,28 +114,34 @@ function ProjectCard({ project }: { project: Project }) {
           ))}
         </div>
 
-        {/* Footer: link or locked */}
-        <div className="flex items-center justify-between pt-4 border-t border-[var(--border-subtle)]">
-          <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] tracking-[0.12em] uppercase">
-            {isWip ? "in development" : `project ${project.num}`}
-          </span>
-          {link && !isWip ? (
+        {/* Footer: writeup + repo links */}
+        <div className="flex items-center justify-between gap-3 pt-4 border-t border-[var(--border-subtle)]">
+          {articleSlug ? (
+            <Link
+              href={`/blog/${articleSlug}`}
+              className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-secondary)] hover:text-[var(--accent-light)] tracking-[0.08em] transition-colors duration-200 no-underline"
+            >
+              read writeup →
+            </Link>
+          ) : (
+            <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] tracking-[0.12em] uppercase">
+              project {project.num}
+            </span>
+          )}
+
+          {link ? (
             <a
               href={link}
               target="_blank"
               rel="noopener noreferrer"
               className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.1em] transition-colors duration-200 hover:underline underline-offset-2"
-              style={{ color: cfg.color }}
+              style={{ color: domainCfg.color }}
             >
               view ↗
             </a>
-          ) : isWip ? (
-            <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] opacity-50 tracking-[0.1em]">
-              🔒 locked
-            </span>
           ) : (
-            <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] opacity-40 tracking-[0.1em]">
-              private repo
+            <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] opacity-60 tracking-[0.1em]">
+              local lab
             </span>
           )}
         </div>
@@ -156,8 +151,12 @@ function ProjectCard({ project }: { project: Project }) {
 }
 
 export function Projects() {
-  const liveProjects = projects.filter(p => p.status !== "wip")
-  const wipProjects  = projects.filter(p => p.status === "wip")
+  const [activeDomain, setActiveDomain] = useState<"all" | SecurityDomain>("all")
+
+  const filteredProjects =
+    activeDomain === "all"
+      ? projects
+      : projects.filter((p) => p.domain === activeDomain)
 
   return (
     <section id="projects" className="py-[120px] px-6 md:px-12 bg-[var(--bg-base)] relative overflow-hidden">
@@ -167,83 +166,77 @@ export function Projects() {
       <AnimatedSection>
         <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--accent-light)] tracking-[0.25em] lowercase mb-5 flex items-center gap-3">
           <span className="text-[var(--text-tertiary)]">{"//"}</span> projects
-          <span className="text-[var(--text-tertiary)]/40">— {projects.length} total · {wipProjects.length} in progress</span>
+          <span className="text-[var(--text-tertiary)]/40">— {projects.length} shipped</span>
         </p>
       </AnimatedSection>
 
       <AnimatedSection delay={0.1}>
-        <div className="flex items-end justify-between mb-4 flex-wrap gap-6">
+        <div className="flex items-end justify-between mb-6 flex-wrap gap-6">
           <h2 className="text-[clamp(36px,5vw,56px)] font-extrabold tracking-[-2px] leading-[1.05]">
-            What I&apos;ve Built
+            Security Projects
           </h2>
-          <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-tertiary)] tracking-[0.1em] max-w-[260px] leading-[1.8] text-right hidden md:block">
-            real infra, real tooling — built to understand systems by breaking and rebuilding them.
+          <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-tertiary)] tracking-[0.1em] max-w-[300px] leading-[1.8] text-right hidden md:block">
+            tested open-source tools and real infrastructure — spanning SOC automation, AppSec, and offensive labs.
           </p>
         </div>
       </AnimatedSection>
 
-      {/* Status legend */}
+      {/* Interactive domain filter pills */}
       <AnimatedSection delay={0.15}>
-        <div className="flex flex-wrap gap-4 mb-14">
-          {Object.entries(STATUS_CONFIG).map(([key, val]) => (
-            <div key={key} className="flex items-center gap-1.5">
-              <span
-                className="w-2 h-2 rounded-full"
-                style={{ background: val.color }}
-              />
-              <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] tracking-[0.12em]">
-                {val.label}
-              </span>
-            </div>
-          ))}
+        <div className="flex flex-wrap items-center gap-2 mb-12" role="group" aria-label="Filter projects by security domain">
+          {DOMAIN_FILTERS.map((f) => {
+            const count =
+              f.id === "all"
+                ? projects.length
+                : projects.filter((p) => p.domain === f.id).length
+            const isActive = activeDomain === f.id
+            return (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setActiveDomain(f.id)}
+                className={`font-[family-name:var(--font-mono)] text-[10px] px-3.5 py-2 rounded-full border tracking-[0.08em] transition-all duration-200 cursor-pointer ${
+                  isActive
+                    ? "bg-[var(--accent)] border-[var(--accent)] text-white shadow-[0_0_20px_rgba(108,92,231,0.28)]"
+                    : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-tertiary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {f.label}{" "}
+                <span className={isActive ? "text-white/75" : "text-[var(--text-tertiary)]/60"}>
+                  ({count})
+                </span>
+              </button>
+            )
+          })}
         </div>
       </AnimatedSection>
 
-      {/* Live projects grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-5">
-        {liveProjects.map((project) => (
+      {/* Projects grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {filteredProjects.map((project) => (
           <ProjectCard key={project.num} project={project} />
         ))}
       </div>
-
-      {/* WIP projects — dashed row */}
-      {wipProjects.length > 0 && (
-        <>
-          <AnimatedSection delay={0.1}>
-            <div className="flex items-center gap-3 my-8">
-              <div className="h-px flex-1 border-t border-dashed border-[var(--border-subtle)]" />
-              <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] tracking-[0.18em] uppercase">
-                in the lab
-              </span>
-              <div className="h-px flex-1 border-t border-dashed border-[var(--border-subtle)]" />
-            </div>
-          </AnimatedSection>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {wipProjects.map((project) => (
-              <ProjectCard key={project.num} project={project} />
-            ))}
-          </div>
-        </>
-      )}
 
       {/* Bottom CTA */}
       <AnimatedSection delay={0.2}>
         <div className="mt-16 flex items-center justify-between flex-wrap gap-4">
           <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-tertiary)] tracking-[0.12em]">
-            more coming as I build in public —
+            open-source security tooling —
             <a
               href="https://github.com/Vlex127"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[var(--accent-light)] hover:underline underline-offset-2 ml-1"
             >
-              follow along on GitHub ↗
+              explore all repositories on GitHub ↗
             </a>
           </p>
           <div className="flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] tracking-[0.12em]">
-              actively building
+              actively building &amp; testing
             </span>
           </div>
         </div>

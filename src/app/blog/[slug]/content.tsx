@@ -100,6 +100,38 @@ const components: Components = {
       {children}
     </strong>
   ),
+  table: ({ children, ...props }) => (
+    <div className="my-6 overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <table className="w-full border-collapse text-left font-[family-name:var(--font-mono)] text-[12px]" {...props}>
+        {children}
+      </table>
+    </div>
+  ),
+  thead: ({ children, ...props }) => (
+    <thead className="border-b border-[var(--border-default)] bg-[var(--bg-elevated)] text-[10px] uppercase tracking-[0.12em] text-[var(--text-tertiary)]" {...props}>
+      {children}
+    </thead>
+  ),
+  tbody: ({ children, ...props }) => (
+    <tbody className="divide-y divide-[var(--border-subtle)]" {...props}>
+      {children}
+    </tbody>
+  ),
+  tr: ({ children, ...props }) => (
+    <tr className="transition-colors hover:bg-[var(--bg-elevated)]/40" {...props}>
+      {children}
+    </tr>
+  ),
+  th: ({ children, ...props }) => (
+    <th className="px-4 py-3 font-semibold" {...props}>
+      {children}
+    </th>
+  ),
+  td: ({ children, ...props }) => (
+    <td className="px-4 py-3 text-[var(--text-secondary)]" {...props}>
+      {children}
+    </td>
+  ),
   hr: () => <div className="my-10 h-px bg-gradient-to-r from-transparent via-[var(--border-default)] to-transparent" />,
 }
 

@@ -1,6 +1,21 @@
+import Link from "next/link"
 import { AnimatedSection } from "./AnimatedSection"
 import { TerminalWindow } from "./TerminalWindow"
+import { DOMAIN_META } from "@/lib/data"
+import { getPublishedPosts } from "@/lib/blog"
+
 const platforms = [
+  {
+    name: "HackerDNA",
+    handle: "@vlex127",
+    href: "https://hackerdna.com/users/vlex127",
+    stat: "#1 NG",
+    sub: "senior rank · 20+ labs",
+    color: "rgba(96,165,250,1)",
+    bg: "rgba(96,165,250,0.10)",
+    code: "DNA",
+    desc: "Ranked #1 in Nigeria — SQLi auth bypass, IDOR, LFI, session tampering, and incident-response labs.",
+  },
   {
     name: "TryHackMe",
     handle: "@0xvince",
@@ -9,8 +24,8 @@ const platforms = [
     sub: "rooms completed",
     color: "rgba(220,80,80,1)",
     bg: "rgba(220,80,80,0.08)",
-    icon: "🏠",
-    desc: "Structured learning paths, room-based labs, beginner to advanced.",
+    code: "THM",
+    desc: "Structured offensive & defensive rooms spanning networking, Linux, OWASP Top 10, and SOC fundamentals.",
   },
   {
     name: "HackTheBox",
@@ -20,40 +35,29 @@ const platforms = [
     sub: "machines pwned",
     color: "rgba(159,239,0,1)",
     bg: "rgba(159,239,0,0.07)",
-    icon: "📦",
-    desc: "Real-world machine exploitation — Linux & Windows privilege escalation.",
+    code: "HTB",
+    desc: "End-to-end machine exploitation — web footholds plus Linux and Windows privilege escalation.",
   },
   {
-    name: "HackerDNA",
-    handle: "@vlex127",
-    href: "https://hackerdna.com/users/vlex127",
-    stat: "20+",
-    sub: "challenges solved",
-    color: "rgba(96,165,250,1)",
-    bg: "rgba(96,165,250,0.10)",
-    icon: "🏆",
-    desc: "Ranked cyber-skills platform — labs and challenges benchmarked across a global leaderboard.",
-  },
-  {
-    name: "Categories",
-    handle: null,
+    name: "Competitions & Labs",
+    handle: "picoCTF · Juice Shop",
     href: null,
     stat: "5+",
-    sub: "challenge types",
+    sub: "challenge domains",
     color: "rgba(251,191,36,1)",
     bg: "rgba(251,191,36,0.08)",
-    icon: "🗂️",
-    desc: "Web · Pwn · Crypto · Forensics · OSINT",
+    code: "CTF",
+    desc: "Web · Log Analysis & IR · Crypto (picoCTF 2026) · Privilege Escalation · OSINT.",
   },
 ]
 
 const skills = [
-  { label: "Web Exploitation",      level: "proficient", pct: 85, color: "rgba(108,92,231,1)" },
-  { label: "Privilege Escalation",  level: "comfortable", pct: 70, color: "rgba(159,239,0,1)"  },
-  { label: "Network Forensics",     level: "comfortable", pct: 70, color: "rgba(52,211,153,1)" },
-  { label: "Cryptography",          level: "familiar",   pct: 55, color: "rgba(251,191,36,1)" },
-  { label: "OSINT",                 level: "proficient", pct: 85, color: "rgba(96,165,250,1)" },
-  { label: "Binary / Pwn",          level: "learning",   pct: 40, color: "rgba(220,80,80,1)"  },
+  { label: "Web Exploitation (OWASP Top 10)", level: "proficient",  pct: 88, color: "rgba(108,92,231,1)" },
+  { label: "Log Analysis & SOC Triage (KQL)", level: "proficient",  pct: 85, color: "rgba(52,211,153,1)" },
+  { label: "OSINT & Attack Surface Mapping",  level: "proficient",  pct: 85, color: "rgba(96,165,250,1)" },
+  { label: "Linux & Windows PrivEsc",         level: "comfortable", pct: 74, color: "rgba(159,239,0,1)"  },
+  { label: "Cryptography & Forensics",        level: "comfortable", pct: 68, color: "rgba(251,191,36,1)" },
+  { label: "Binary Analysis / Reversing",     level: "familiar",    pct: 52, color: "rgba(220,80,80,1)"  },
 ]
 
 const LEVEL_LABEL: Record<string, string> = {
@@ -61,19 +65,6 @@ const LEVEL_LABEL: Record<string, string> = {
   comfortable: "comfortable",
   familiar: "familiar",
   learning: "in progress",
-}
-
-const upcomingWriteups = [
-  { title: "Exploiting SSRF to reach internal AWS metadata",     category: "web",      diff: "medium" },
-  { title: "Manual SQLi bypass on a WAF-protected login",        category: "web",      diff: "hard"   },
-  { title: "Privilege escalation via SUID misconfiguration",     category: "linux",    diff: "medium" },
-  { title: "Decoding a multi-layer crypto challenge (RSA+XOR)", category: "crypto",   diff: "hard"   },
-]
-
-const DIFF_COLOR: Record<string, string> = {
-  easy:   "rgba(52,211,153,1)",
-  medium: "rgba(251,191,36,1)",
-  hard:   "rgba(220,80,80,1)",
 }
 
 function PlatformCard({ p }: { p: typeof platforms[0] }) {
@@ -85,18 +76,18 @@ function PlatformCard({ p }: { p: typeof platforms[0] }) {
         style={{ background: `linear-gradient(to right, ${p.color}, transparent)` }}
       />
 
-      <div className="relative z-10 p-6">
-        {/* Icon + platform */}
+      <div className="relative z-10 p-6 flex flex-col h-full">
+        {/* Badge + link */}
         <div className="flex items-start justify-between mb-5">
           <div
-            className="w-10 h-10 rounded-lg flex items-center justify-center text-lg border transition-all duration-300"
-            aria-hidden="true"
+            className="px-2.5 h-9 rounded-lg flex items-center justify-center font-[family-name:var(--font-mono)] text-[11px] font-bold tracking-[0.1em] border transition-all duration-300"
             style={{
               background: p.bg,
-              borderColor: p.bg,
+              borderColor: p.color.replace("1)", "0.25)"),
+              color: p.color,
             }}
           >
-            {p.icon}
+            {p.code}
           </div>
           {p.href && (
             <a
@@ -106,7 +97,7 @@ function PlatformCard({ p }: { p: typeof platforms[0] }) {
               className="font-[family-name:var(--font-mono)] text-[9px] tracking-[0.12em] transition-colors duration-200 hover:underline underline-offset-2"
               style={{ color: p.color }}
             >
-              visit ↗
+              profile ↗
             </a>
           )}
         </div>
@@ -117,17 +108,17 @@ function PlatformCard({ p }: { p: typeof platforms[0] }) {
             {p.handle}
           </div>
         )}
-        <p className="text-[11px] text-[var(--text-tertiary)] leading-[1.7] mb-5">{p.desc}</p>
+        <p className="text-[11px] text-[var(--text-tertiary)] leading-[1.7] mb-5 flex-1">{p.desc}</p>
 
         {/* Stat */}
         <div className="pt-4 border-t border-[var(--border-subtle)]">
           <div
-            className="text-[36px] font-black leading-none tracking-[-2px]"
+            className="text-[32px] font-black leading-none tracking-[-1.5px]"
             style={{ color: p.color }}
           >
             {p.stat}
           </div>
-          <div className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] tracking-[0.14em] mt-1 uppercase">
+          <div className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] tracking-[0.14em] mt-1.5 uppercase">
             {p.sub}
           </div>
         </div>
@@ -161,6 +152,8 @@ function SkillBar({ label, level, pct, color }: { label: string; level: string; 
 }
 
 export function CTF() {
+  const latestWriteups = getPublishedPosts().slice(0, 5)
+
   return (
     <section id="ctf" className="py-[120px] px-6 md:px-12 bg-[var(--bg-surface)] relative overflow-hidden">
       {/* Background bloom */}
@@ -169,40 +162,39 @@ export function CTF() {
       {/* ── HEADER ── */}
       <AnimatedSection>
         <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--accent-light)] tracking-[0.25em] lowercase mb-5 flex items-center gap-3">
-          <span className="text-[var(--text-tertiary)]">{"//"}</span> capture the flag
-          <span className="text-[var(--text-tertiary)]/40">— ongoing</span>
+          <span className="text-[var(--text-tertiary)]">{"//"}</span> capture the flag &amp; labs
+          <span className="text-[var(--text-tertiary)]/40">— continuous practice</span>
         </p>
       </AnimatedSection>
 
       <AnimatedSection delay={0.1}>
         <div className="flex items-end justify-between mb-4 flex-wrap gap-6">
           <h2 className="text-[clamp(36px,5vw,56px)] font-extrabold tracking-[-2px] leading-[1.05]">
-            CTF &amp; Hacking Labs
+            CTF &amp; Security Labs
           </h2>
-          <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-tertiary)] tracking-[0.1em] max-w-[260px] leading-[1.8] text-right hidden md:block">
-            hands-on attack &amp; defence — not just theory.
+          <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-tertiary)] tracking-[0.1em] max-w-[280px] leading-[1.8] text-right hidden md:block">
+            hands-on attack &amp; detection practice across web, cloud, network, and SOC scenarios.
           </p>
         </div>
       </AnimatedSection>
 
       {/* Terminal intro */}
       <AnimatedSection delay={0.15}>
-        <div className="mb-14 max-w-[600px]">
-          <TerminalWindow label="0xvince ~ terminal">
+        <div className="mb-14 max-w-[640px]">
+          <TerminalWindow label="0xvince ~ lab-status">
             <p><span className="text-[var(--accent-light)]">$</span> <span className="text-[var(--text-secondary)]">whoami</span></p>
-            <p className="pl-2">→ security researcher · ctf player · offensive security student</p>
-            <p className="mt-2"><span className="text-[var(--accent-light)]">$</span> <span className="text-[var(--text-secondary)]">cat philosophy.txt</span></p>
+            <p className="pl-2">→ sc-200 certified analyst · security tooling builder · #1 nigeria on hackerdna</p>
+            <p className="mt-2"><span className="text-[var(--accent-light)]">$</span> <span className="text-[var(--text-secondary)]">cat methodology.txt</span></p>
             <p className="pl-2 leading-[1.7]">
-              → I don&apos;t just read about vulnerabilities — I reproduce them, document how they work, and understand why defences fail.
+              → Reproduce vulnerabilities in isolated labs, map them to MITRE ATT&amp;CK, and write either a detection query or an automated check to catch them.
             </p>
             <p className="mt-2"><span className="text-[var(--accent-light)]">$</span> <span className="text-emerald-400">status</span></p>
             <p className="pl-2 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span className="text-emerald-400">actively solving · writeups incoming</span>
+              <span className="text-emerald-400">{getPublishedPosts().length} technical writeups published · actively competing</span>
             </p>
           </TerminalWindow>
-       </div>
-        
+        </div>
       </AnimatedSection>
 
       {/* ── PLATFORM CARDS ── */}
@@ -212,12 +204,12 @@ export function CTF() {
         ))}
       </div>
 
-      {/* ── SKILL BREAKDOWN ── */}
+      {/* ── SKILL BREAKDOWN + PUBLISHED WRITEUPS ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 mb-20">
         <AnimatedSection delay={0.1}>
           <div>
             <p className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--accent-light)] tracking-[0.22em] uppercase mb-6">
-              skill breakdown
+              hands-on lab proficiency
             </p>
             <div className="space-y-5">
               {skills.map((s) => (
@@ -225,59 +217,64 @@ export function CTF() {
               ))}
             </div>
             <p className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] mt-5 leading-[1.7]">
-              self-assessed proficiency across lab environments — not benchmark scores.
+              self-assessed proficiency across lab and CTF environments — paired with verifiable public code and SC-200 credentials.
             </p>
           </div>
         </AnimatedSection>
 
-        {/* ── UPCOMING WRITEUPS ── */}
+        {/* ── PUBLISHED WRITEUPS (LINKED) ── */}
         <AnimatedSection delay={0.2}>
           <div>
-            <p className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--accent-light)] tracking-[0.22em] uppercase mb-6">
-              writeups in progress
-            </p>
-            <div className="space-y-3">
-              {upcomingWriteups.map((w) => (
-                <div
-                  key={w.title}
-                  className="group flex items-start gap-3 p-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-base)] hover:border-[var(--border-default)] transition-all duration-300 cursor-default"
-                >
-                  {/* Diff dot */}
-                  <div
-                    className="w-1.5 h-1.5 rounded-full mt-[5px] shrink-0"
-                    style={{ background: DIFF_COLOR[w.diff] }}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[12px] text-[var(--text-secondary)] leading-[1.6] group-hover:text-[var(--text-primary)] transition-colors duration-200">
-                      {w.title}
-                    </p>
-                    <div className="flex items-center gap-2 mt-1.5">
-                      <span className="font-[family-name:var(--font-mono)] text-[9px] px-1.5 py-[2px] rounded-[3px] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-tertiary)] tracking-[0.1em]">
-                        {w.category}
-                      </span>
-                      <span
-                        className="font-[family-name:var(--font-mono)] text-[9px] tracking-[0.1em]"
-                        style={{ color: DIFF_COLOR[w.diff] }}
-                      >
-                        {w.diff}
-                      </span>
-                    </div>
-                  </div>
-                  <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] shrink-0 opacity-50 mt-[3px]">
-                    soon
-                  </span>
-                </div>
-              ))}
+            <div className="flex items-center justify-between mb-6">
+              <p className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--accent-light)] tracking-[0.22em] uppercase">
+                published technical writeups
+              </p>
+              <Link
+                href="/blog"
+                className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] hover:text-[var(--accent-light)] tracking-[0.1em] no-underline transition-colors duration-200"
+              >
+                all {getPublishedPosts().length} posts →
+              </Link>
             </div>
-
-            {/* Difficulty legend */}
-            <div className="flex items-center gap-4 mt-5">
-              {Object.entries(DIFF_COLOR).map(([k, v]) => (
-                <div key={k} className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: v }} />
-                  <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] tracking-[0.1em]">{k}</span>
-                </div>
-              ))}
+            <div className="space-y-3">
+              {latestWriteups.map((post) => {
+                const domainCfg = DOMAIN_META[post.domain]
+                return (
+                  <Link
+                    key={post.slug}
+                    href={`/blog/${post.slug}`}
+                    className="group flex items-start gap-3 p-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-base)] hover:border-[var(--border-strong)] transition-all duration-300 no-underline"
+                  >
+                    <div
+                      className="w-1.5 h-1.5 rounded-full mt-[6px] shrink-0"
+                      style={{ background: domainCfg.color }}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[12.5px] font-medium text-[var(--text-secondary)] leading-[1.55] group-hover:text-[var(--text-primary)] transition-colors duration-200">
+                        {post.title}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                        <span
+                          className="font-[family-name:var(--font-mono)] text-[9px] px-1.5 py-[2px] rounded-[3px] border tracking-[0.08em]"
+                          style={{
+                            color: domainCfg.color,
+                            background: domainCfg.bg,
+                            borderColor: domainCfg.border,
+                          }}
+                        >
+                          {domainCfg.shortLabel}
+                        </span>
+                        <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--text-tertiary)] tracking-[0.08em]">
+                          {post.readTime}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--accent-light)] shrink-0 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all duration-200 mt-[3px]">
+                      read →
+                    </span>
+                  </Link>
+                )
+              })}
             </div>
           </div>
         </AnimatedSection>
@@ -287,7 +284,14 @@ export function CTF() {
       <AnimatedSection delay={0.2}>
         <div className="flex items-center justify-between flex-wrap gap-4 pt-10 border-t border-[var(--border-subtle)]">
           <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-tertiary)] tracking-[0.1em]">
-            writeups dropping on{" "}
+            explore all writeups in{" "}
+            <Link
+              href="/blog"
+              className="text-[var(--accent-light)] hover:underline underline-offset-2"
+            >
+              /blog ↗
+            </Link>{" "}
+            or follow updates on{" "}
             <a
               href="https://X.com/0xvince1"
               target="_blank"
@@ -295,15 +299,14 @@ export function CTF() {
               className="text-[var(--accent-light)] hover:underline underline-offset-2"
             >
               @0xvince ↗
-            </a>{" "}
-            and this site — follow to be notified.
+            </a>
           </p>
           <div className="flex items-center gap-2">
             <span className="relative flex h-1.5 w-1.5">
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
             </span>
             <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] tracking-[0.12em]">
-              actively competing
+              actively competing &amp; documenting
             </span>
           </div>
         </div>

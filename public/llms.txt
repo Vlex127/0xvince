@@ -1,25 +1,45 @@
 # Vincent Iwuno (0xVince)
 
-Cybersecurity researcher and penetration tester from Nigeria. Specializes in offensive security, CTF competitions, network infrastructure, and security tooling. Builds real-world infrastructure projects including SMTP mail servers with SPF/DKIM/DMARC, phishing awareness labs with GoPhish, and network reconnaissance automation. Active on TryHackMe, HackTheBox, and HackerDNA. Open to security roles, freelance pentesting, and CTF collaborations.
+Microsoft SC-200 certified cybersecurity practitioner, open-source security tooling author, and Computer Science undergraduate (Lagos State University, 4.58/5.0 CGPA) based in Lagos, Nigeria (open to fully remote work). Works across SOC operations / detection engineering, application security (AppSec / DevSecOps), security automation, and offensive testing. Ranked #1 in Nigeria (Senior rank) on HackerDNA and active on TryHackMe and HackTheBox. Open to cybersecurity internships, entry-level, and remote security roles.
 
-## What I Do
+## Credentials
 
-- Penetration testing and vulnerability research
-- Network security infrastructure (Postfix, DNS, firewall rules)
-- Security tooling (Python, Bash, Nmap automation)
-- CTF competitions (web exploitation, privilege escalation, forensics, crypto)
-- Reverse engineering (GDB, Ghidra, binary exploitation)
+- Microsoft Certified: Security Operations Analyst Associate (SC-200), earned Aug 2026 (Credential ID 55BB268B0197DF6A)
+- B.Sc. Computer Science, Lagos State University (LASU), expected 2028 (CGPA 4.58/5.0)
 
-## Key Projects
+## Core Focus Areas
 
-- Custom SMTP Mail Server — Postfix + Brevo with full email authentication
-- Phishing Awareness Lab — GoPhish deployment for security training
-- Network Recon Automation — Nmap wrapper with automated reporting
-- SecureOps MCP — LLM-driven local security auditing server
+- SOC & Detection Engineering: Microsoft Sentinel, Microsoft Defender XDR, KQL threat hunting, SIEM/SOAR workflows, incident response, MITRE ATT&CK
+- Application Security & DevSecOps: OWASP Top 10, SQL AST static analysis (libpg-query), Python AST auditing, SARIF 2.1.0, Supabase Row-Level Security, GitHub Actions CI security gates
+- Offensive Security & Labs: Burp Suite, Nmap, SQLmap, Metasploit, GoPhish, privilege escalation, Bluetooth RFCOMM/HFP analysis
+- Full-Stack Engineering: Next.js, React, TypeScript, React Native, Flutter, Python, FastAPI, Supabase/PostgreSQL
+
+## Key Open-Source & Security Projects
+
+- SOAR-lite (github.com/Vlex127/Soar-lite) — Self-hosted FastAPI + SQLite incident response engine with journald ingestion, VirusTotal/AbuseIPDB enrichment (24h cache, fail-safe backoff), YAML playbooks, HMAC-signed human-in-the-loop approvals, and a privilege-separated root nftables helper (382 automated tests, MIT)
+- supa-scan (github.com/Vlex127/supa-scan) — Parser-based (libpg-query) Supabase RLS and secret scanner with masked evidence, deterministic JSON and SARIF 2.1.0 output, and a SHA-pinned GitHub Action (115+ automated tests, MIT)
+- SecureOps MCP (github.com/Vlex127/secureops-mcp) — Local-first Model Context Protocol security auditing server combining Regex, Python AST, File, and Dependency analyzers with path-traversal protection and SARIF v2.1.0 export
+- Custom SMTP Mail Server — Postfix + Brevo smarthost relay with aligned SPF, OpenDKIM, and DMARC (100% inbox rate, 0/20 spam)
+- Network Recon Automation Toolkit — Python + Nmap XML parser and automated SMTP reporting pipeline
+- Phishing Awareness Lab — Controlled GoPhish simulation lab on self-owned mailboxes
+
+## Published Technical Writing (vincentiwuno.me/blog)
+
+- Designing SOAR-lite: Human-in-the-Loop Incident Response Without Blind Auto-Blocking
+- Why Postgres RLS Fails Silently: Building supa-scan with libpg-query and SARIF 2.1.0
+- SecureOps MCP: Local-First AI Code Auditing Without Leaking Source Code
+- Practical KQL Threat Hunting Queries Mapped to MITRE ATT&CK (SC-200 Notes)
+- Mapping the Bluetooth Attack Surface of Consumer Earbuds on Kali Linux
+- Building a Production Mail Server on Kali Linux from Scratch
+- GoPhish Lab: Simulating a Phishing Campaign End-to-End
+- SPF, DKIM, DMARC — What They Actually Do and How to Break Them
 
 ## Contact
 
+- Website: https://www.vincentiwuno.me
 - Email: 0xvince@vincentiwuno.me
 - GitHub: https://github.com/Vlex127
 - LinkedIn: https://linkedin.com/in/vincentiwuno
+- HackerDNA: https://hackerdna.com/users/vlex127
+- TryHackMe: https://tryhackme.com/p/0xvince
 - X/Twitter: https://x.com/0xvince1

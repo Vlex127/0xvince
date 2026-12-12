@@ -1,9 +1,12 @@
+import type { SecurityDomain } from "./data"
+
 export interface BlogPost {
   slug: string
   title: string
   desc: string
   publishedAt: string
   readTime: string
+  domain: SecurityDomain
   tags: string[]
   featured: boolean
   content: string
@@ -11,13 +14,500 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "soar-lite-human-in-the-loop-incident-response",
+    title: "Designing SOAR-lite: Human-in-the-Loop Incident Response Without Blind Auto-Blocking",
+    desc: "How I built a self-hosted incident response engine with FastAPI, SQLite, journald tailing, fail-safe threat-intel enrichment, HMAC-signed approvals, and a privilege-separated nftables helper.",
+    publishedAt: "2026-11-28",
+    readTime: "11 min read",
+    domain: "secops",
+    tags: ["secops", "soar", "python"],
+    featured: true,
+    content: `
+## Why Blind Auto-Blocking Fails in Production
+
+Most entry-level SOAR demos look the same: tail a log file, parse an IP address, and shell out to \`iptables -A INPUT -s <ip> -j DROP\`. That works in a tutorial and becomes a liability everywhere else.
+
+Three things go wrong immediately when containment runs unattended:
+
+1. **Self-inflicted outage.** A noisy NAT gateway, corporate VPN egress, or monitoring probe triggers a threshold and locks out legitimate users or admins.
+2. **Enrichment outages stall or corrupt decisions.** If VirusTotal rate-limits you or AbuseIPDB times out, naive scripts either crash or silently downgrade an active attack.
+3. **Web service running as root.** Giving a network-facing API root privileges so it can edit firewall rules turns any parser or webhook bug into instant host compromise.
+
+I built [SOAR-lite](https://github.com/Vlex127/Soar-lite) to solve those exact failure modes in a small, auditable codebase: **FastAPI + SQLite + YAML playbooks + a separate root-owned \`nftables\` helper**, backed by **382 automated tests**.
+
+## The Pipeline Architecture
+
+\`\`\`
+┌──────────────┐     ┌────────────────────┐     ┌─────────────────────────┐
+│  journald    │────▶│  FastAPI Webhook   │────▶│  Enrichment Layer       │
+│  (sshd logs) │     │  127.0.0.1 only    │     │  VirusTotal + AbuseIPDB │
+└──────────────┘     └────────────────────┘     │  24h SQLite cache       │
+                                                └───────────┬─────────────┘
+                                                            ▼
+┌──────────────────────┐     ┌────────────────────┐     ┌─────────────────┐
+│  Root nft Helper     │◀────│  HMAC Approval     │◀────│  YAML Playbook  │
+│  (isolated privilege)│     │  single-use + TTL  │     │  Decision Engine│
+└──────────────────────┘     └────────────────────┘     └─────────────────┘
+\`\`\`
+
+Every stage has one job and writes to an **append-only SQLite audit log**, so after an incident you can trace the exact alert payload, cached threat-intel response, playbook rule matched, approval token, and containment outcome.
+
+## Stage 1: Ingestion and Hostile-Input Handling
+
+Alerts arrive either via a loopback-only HTTP webhook or a \`journald\` log tailer watching \`sshd\` authentication failures.
+
+Because log lines contain attacker-controlled bytes (usernames, reverse DNS strings, malformed headers), the ingestion layer validates everything strictly with **Pydantic** before it touches enrichment or storage:
+
+- Rejects private, loopback, link-local, and multicast IP ranges from automated containment so an attacker cannot trick the engine into blocking \`127.0.0.1\` or internal infrastructure.
+- Normalizes timestamps and deduplicates burst failures within a sliding window.
+- Keeps the API bound to \`127.0.0.1\` rather than exposing an unauthenticated control plane on \`0.0.0.0\`.
+
+## Stage 2: Fail-Safe Enrichment with 24h Caching
+
+When a public source IP crosses the alert threshold, SOAR-lite enriches it against **AbuseIPDB** and **VirusTotal**. External threat-intel APIs are unreliable under attack bursts, so the enrichment layer enforces three rules:
+
+- **24-hour SQLite cache:** Avoids burning API quota when the same scanner hits SSH 200 times in ten minutes.
+- **Bounded retry with exponential backoff:** Handles transient 429/5xx responses without blocking the alert queue indefinitely.
+- **Fail-safe degradation:** If one provider is unavailable, the engine records the partial enrichment explicitly instead of silently treating missing data as "clean."
+
+## Stage 3: YAML Playbooks and Decision Auditability
+
+Instead of hardcoding severity thresholds inside Python conditionals, decisions live in readable YAML playbooks:
+
+\`\`\`yaml
+name: ssh-bruteforce-triage
+match:
+  alert_type: ssh_bruteforce
+  min_attempts: 10
+rules:
+  - when:
+      abuseipdb_score_gte: 80
+      virustotal_malicious_gte: 3
+    severity: high
+    action: propose_block
+  - when:
+      abuseipdb_score_gte: 40
+    severity: medium
+    action: notify
+  - default:
+    severity: low
+    action: ticket
+\`\`\`
+
+Notice the high-severity action is \`propose_block\`, **not** \`block\`. That distinction is the heart of the design.
+
+## Stage 4: HMAC-Signed Approvals and Privilege Separation
+
+Containment splits cleanly across a privilege boundary:
+
+| Component | Privilege Level | Responsibility |
+|---|---|---|
+| FastAPI SOAR Engine | Unprivileged service user | Ingest alerts, enrich IPs, evaluate playbooks, create pending containment requests |
+| Human Analyst | Operator CLI / signing key | Inspect enriched context and sign an approval token |
+| \`nftables\` Helper | Root-owned, minimal scope | Verify HMAC signature, TTL, and single-use nonce, then apply or dry-run the \`nft\` rule |
+
+An approval token binds the **target IP**, **action**, **expiry TTL**, and a **single-use nonce** under an HMAC signature. Once consumed (or expired), replaying the token fails. Even if someone compromised the unprivileged web app, they still cannot mint a valid approval or invoke arbitrary shell commands as root.
+
+## Verifying Containment Safely with Linux Network Namespaces
+
+Testing firewall code directly against your host network stack is a fast way to lock yourself out of your own machine. Instead, SOAR-lite verifies \`nftables\` containment inside **isolated Linux network namespaces** (\`ip netns\`) alongside a dry-run mode:
+
+\`\`\`bash
+# Isolated namespace test flow (conceptual)
+ip netns add soar-test
+ip netns exec soar-test nft add table inet soar_lite
+ip netns exec soar-test nft add chain inet soar_lite input '{ type filter hook input priority 0; }'
+# Apply helper rule inside namespace, assert element exists, then tear down
+ip netns del soar-test
+\`\`\`
+
+Running real \`nft\` assertions inside disposable namespaces — combined with unit and integration tests for hostile inputs, cache hits, retry backoff, and token replay — brought the test suite to **382 passing tests**.
+
+## Takeaways
+
+Building SOAR-lite forced me to think like both a SOC analyst and a systems engineer. Automation should handle the repetitive work — collection, enrichment, correlation, and logging — while keeping destructive actions **explicit, verifiable, reversible, and privilege-separated**.
+`,
+  },
+  {
+    slug: "supa-scan-auditing-supabase-rls-and-secrets",
+    title: "Why Postgres RLS Fails Silently: Building supa-scan with libpg-query and SARIF 2.1.0",
+    desc: "Why regex scanners miss real Supabase Row-Level Security bugs, how supa-scan parses real SQL ASTs with libpg-query, masks leaked credentials, and plugs into GitHub Code Scanning via SARIF.",
+    publishedAt: "2026-11-15",
+    readTime: "10 min read",
+    domain: "appsec",
+    tags: ["appsec", "supabase", "devsecops"],
+    featured: false,
+    content: `
+## The Supabase Footgun I Kept Seeing in Real Apps
+
+Because I build production Next.js, React Native, and Flutter apps on Supabase, I see how fast teams move with it — and how easily authorization breaks silently.
+
+In Supabase, every table in the \`public\` schema is automatically exposed through PostgREST using the browser-visible \`anon\` key. Authorization is enforced in Postgres through **Row-Level Security (RLS)**. If a developer creates a new table in a migration and forgets one line — \`ALTER TABLE ... ENABLE ROW LEVEL SECURITY;\` — the app still works in testing, CI stays green, and the entire table is now readable (and often writable) by anyone with the public API key.
+
+The same silent failure shows up in three other patterns:
+
+- **Permissive policies** like \`CREATE POLICY "allow_all" ON public.profiles FOR SELECT USING (true);\` left behind after debugging.
+- **\`service_role\` key leakage** into client bundles or \`NEXT_PUBLIC_*\` environment variables, which bypasses RLS completely.
+- **Committed credentials** inside repo config files or migration scripts.
+
+I built [supa-scan](https://github.com/Vlex127/supa-scan) to catch these defects deterministically before code ships to production.
+
+## Why Regex Fails on SQL Migrations
+
+My first instinct was to scan \`.sql\` files with regexes. That breaks almost immediately on real migrations:
+
+- SQL is case-insensitive, whitespace-flexible, and allows quoted identifiers (\`"public"."Users"\` vs \`public.users\`).
+- A table can be created in \`0001_init.sql\`, have RLS enabled in \`0004_security.sql\`, and accidentally have RLS disabled or altered in \`0009_hotfix.sql\`.
+- Comments (\`-- ENABLE ROW LEVEL SECURITY\`) trick naive regexes into false negatives.
+
+Instead of guessing with string matching, **supa-scan** parses migrations using **\`libpg-query\`** — PostgreSQL's own actual C parser compiled for Node/TypeScript.
+
+\`\`\`
+migrations/*.sql
+      │
+      ▼
+libpg-query (Real Postgres AST)
+      │
+      ▼
+Schema State Machine (replay CREATE / ALTER / DROP / CREATE POLICY in order)
+      │
+      ├──▶ Missing RLS on exposed public tables
+      ├──▶ Overly broad USING (true) / WITH CHECK (true) policies
+      └──▶ Secret scanner (service_role JWTs, API keys → masked evidence)
+      │
+      ▼
+Deterministic JSON  |  SARIF 2.1.0 (GitHub Code Scanning)
+\`\`\`
+
+Replaying the parsed AST across migrations in chronological order means \`supa-scan\` evaluates the **effective final security state** of every table, not isolated lines of text.
+
+## Masked Evidence: Never Leak Secrets While Detecting Secrets
+
+A classic mistake in homemade secret scanners is printing the full matched credential straight into CI logs — which copies a leaked \`service_role\` key into build artifacts and GitHub Actions logs.
+
+\`supa-scan\` masks every credential finding before emitting CLI output, JSON, or SARIF:
+
+\`\`\`json
+{
+  "ruleId": "SUPA-SECRET-001",
+  "severity": "critical",
+  "file": "src/lib/supabase.ts",
+  "line": 14,
+  "message": "Supabase service_role key exposed in client-accessible source file",
+  "evidence": "eyJhbG***...***9kQ"
+}
+\`\`\`
+
+You get enough prefix/suffix entropy to verify which key needs rotation, without turning your security report into a second leak.
+
+## Deterministic Output, SARIF 2.1.0, and SHA-Pinned CI
+
+Security tools only change behavior when they live inside pull requests. To make \`supa-scan\` drop cleanly into engineering workflows:
+
+1. **Deterministic JSON & SARIF 2.1.0:** Findings are sorted consistently by file, line, and rule ID so diffs stay clean and GitHub Advanced Security / Code Scanning renders inline PR annotations natively.
+2. **SHA-Pinned GitHub Action:** Following supply-chain security best practices, the reusable workflow pins actions by full commit SHA rather than mutable tags like \`@v1\`.
+3. **115+ Automated Tests:** Regression tests cover multi-file migration ordering, quoted schemas, commented SQL, permissive policies, secret masking, and SARIF schema validity.
+
+\`\`\`yaml
+# .github/workflows/supabase-security.yml
+name: Supabase Security Audit
+on: [pull_request]
+
+jobs:
+  supa-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@<pinned-commit-sha>
+      - name: Run supa-scan
+        run: npx supa-scan ./supabase --format sarif --out supa-scan.sarif
+      - name: Upload SARIF
+        uses: github/codeql-action/upload-sarif@<pinned-commit-sha>
+        with:
+          sarif_file: supa-scan.sarif
+\`\`\`
+
+## Takeaways
+
+Writing \`supa-scan\` reinforced something I believe strongly about AppSec: the best security checks use the **same parser the runtime uses**, run in seconds in CI, and explain *why* a configuration fails without exposing secrets in the process.
+`,
+  },
+  {
+    slug: "secureops-mcp-local-first-security-auditing",
+    title: "SecureOps MCP: Local-First AI Code Auditing Without Leaking Source Code",
+    desc: "Designing a Model Context Protocol server with Regex, Python AST, File, and Dependency analyzers — plus path-traversal hardening and SARIF v2.1.0 reporting — so code never leaves the host.",
+    publishedAt: "2026-10-18",
+    readTime: "9 min read",
+    domain: "appsec",
+    tags: ["appsec", "mcp", "sast"],
+    featured: false,
+    content: `
+## The Privacy Problem with AI-Assisted Security Reviews
+
+AI coding assistants are useful for triaging security findings and explaining remediation, but most teams run into an immediate blocker: pasting proprietary source code or \`.env\` files into external prompts violates confidentiality and compliance boundaries.
+
+I built [SecureOps MCP](https://github.com/Vlex127/secureops-mcp) around a simple constraint: **run deterministic static analysis locally behind a Model Context Protocol (MCP) server**, expose structured tool responses, and enforce strict filesystem boundaries so the analysis stays on the developer's machine.
+
+## Multi-Analyzer Architecture
+
+Different vulnerability classes require different analysis techniques. Trying to cram secret detection, dangerous Python calls, and dependency issues into one giant regex list produces noisy results. SecureOps MCP splits scanning into four focused analyzers:
+
+| Analyzer | Target | What It Catches |
+|---|---|---|
+| \`RegexScanner\` | Source files | 14 rules / 39 patterns for hardcoded secrets, unsafe shell flags, weak crypto primitives |
+| \`ASTAnalyzer\` | Python source | True AST-level detection of \`eval()\`, \`exec()\`, unsafe \`pickle.load\`, \`subprocess(..., shell=True)\` |
+| \`FileScanner\` | Config & \`.env\` | Unquoted secrets in \`.env\` files, exposed key files, risky repo artifacts |
+| \`DepScanner\` | Dependency manifests | Known insecure or unpinned package patterns |
+
+### Why Python AST Beats Regex for Code Sinks
+
+A regex searching for \`eval(\` flags comments, docstrings, and string literals like \`"never use eval()"\`. Walking Python's \`ast\` module lets the analyzer inspect actual \`ast.Call\` nodes:
+
+\`\`\`python
+import ast
+
+DANGEROUS_CALLS = {"eval", "exec"}
+
+class DangerousCallVisitor(ast.NodeVisitor):
+    def __init__(self) -> None:
+        self.findings: list[tuple[int, str]] = []
+
+    def visit_Call(self, node: ast.Call) -> None:
+        if isinstance(node.func, ast.Name) and node.func.id in DANGEROUS_CALLS:
+            self.findings.append((node.lineno, f"Dangerous call to {node.func.id}()"))
+        self.generic_visit(node)
+\`\`\`
+
+One edge case that bit me early: \`FileScanner\` initially missed **unquoted secrets** in \`.env\` files (\`API_KEY=sk_live_...\`) because the first pattern assumed quotes. Catching that gap and adding tests for both quoted and unquoted assignments eliminated a whole class of silent misses.
+
+## Hardening the MCP Server Itself
+
+When you give an LLM client tools that read files from disk, the MCP server itself becomes an attack surface — especially against **prompt injection** trying to pivot out of the project directory via \`../../etc/passwd\` or symlinks.
+
+SecureOps MCP enforces canonical path confinement on every tool call (including \`read_file_securely\`):
+
+\`\`\`python
+from pathlib import Path
+
+def resolve_safe_path(workspace_root: Path, requested: str) -> Path:
+    root = workspace_root.resolve()
+    target = (root / requested).resolve()
+    if not target.is_relative_to(root):
+        raise PermissionError("Path traversal outside workspace root blocked")
+    return target
+\`\`\`
+
+Using \`.resolve()\` followed by \`.is_relative_to(root)\` defeats both \`../\` traversal and symlinks pointing outside the project boundary.
+
+## Structured Tools and SARIF v2.1.0 Export
+
+The server exposes **5 MCP tools** — including \`run_local_security_audit\`, \`get_audit_summary\`, \`read_file_securely\`, and SARIF export — all returning strict JSON schemas. Exporting valid **SARIF v2.1.0** means findings aren't trapped inside an AI chat window: they open directly in VS Code's SARIF Viewer or upload cleanly to GitHub Advanced Security alongside an optional HTML risk-score dashboard.
+
+## Takeaways
+
+AI tooling in AppSec works best as a **triage and explanation layer on top of deterministic analyzers**, not a replacement for them — and every MCP server that touches local files needs to be threat-modeled like a security boundary of its own.
+`,
+  },
+  {
+    slug: "kql-threat-hunting-playbooks-sentinel-mitre",
+    title: "Practical KQL Threat Hunting Queries Mapped to MITRE ATT&CK (SC-200 Notes)",
+    desc: "Four high-signal Kusto Query Language (KQL) hunts for Microsoft Sentinel and Defender XDR covering brute-force-to-success, encoded PowerShell, scheduled task persistence, and impossible travel.",
+    publishedAt: "2026-09-24",
+    readTime: "10 min read",
+    domain: "secops",
+    tags: ["soc", "kql", "detection"],
+    featured: false,
+    content: `
+## Thinking in Hypotheses, Not Just Alert Queues
+
+Preparing for and earning the **Microsoft Certified: Security Operations Analyst Associate (SC-200)** pushed me to move past clicking through canned alerts and start writing **Kusto Query Language (KQL)** hunts directly against telemetry in Microsoft Sentinel and Microsoft Defender XDR.
+
+Good SOC detections start with a threat hypothesis mapped to **MITRE ATT&CK**, query the minimum required tables, and explicitly account for false positives before you ever turn a hunt into a scheduled analytics rule.
+
+Here are four practical KQL patterns from my SC-200 notes and lab work.
+
+## 1. Brute Force Followed by Successful Sign-In (T1110)
+
+Raw failed-login alerts drown SOC teams in scanner noise. The high-signal pattern is **repeated failures followed by a success from the same IP or against the same account** within a short window:
+
+\`\`\`kql
+// Sentinel: SigninLogs — multiple failures followed by success within 30m
+let lookback = 24h;
+let failureThreshold = 10;
+let failedLogins = SigninLogs
+| where TimeGenerated > ago(lookback)
+| where ResultType != "0"
+| summarize FailCount = count(), FirstFail = min(TimeGenerated), LastFail = max(TimeGenerated)
+    by UserPrincipalName, IPAddress
+| where FailCount >= failureThreshold;
+SigninLogs
+| where TimeGenerated > ago(lookback)
+| where ResultType == "0"
+| join kind=inner failedLogins on UserPrincipalName, IPAddress
+| where TimeGenerated between (FirstFail .. (LastFail + 30m))
+| project TimeGenerated, UserPrincipalName, IPAddress, FailCount, AppDisplayName, LocationDetails
+| sort by FailCount desc
+\`\`\`
+
+**Tuning note:** Exclude known legacy service accounts only after verifying MFA enforcement, and watch for password-spray variants where one IP tries *many* accounts once each (group by \`IPAddress\` and \`dcount(UserPrincipalName)\` instead).
+
+## 2. Encoded PowerShell Execution (T1059.001)
+
+Attackers routinely hide payload commands behind \`-EncodedCommand\` (or shortened PowerShell flags like \`-enc\`, \`-e\`, \`-ec\`) spawned from Office apps, browsers, or \`cmd.exe\`:
+
+\`\`\`kql
+// Defender XDR: DeviceProcessEvents — obfuscated PowerShell flags
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where ProcessCommandLine matches regex @"(?i)\\s-(e|ec|enc|enco|encod|encodedcommand)\\s+[A-Za-z0-9+/=]{20,}"
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, ProcessCommandLine
+| sort by Timestamp desc
+\`\`\`
+
+**Triage step:** Always inspect \`InitiatingProcessFileName\`. A deployment tool like SCCM or Intune running an encoded script is common; \`winword.exe\`, \`excel.exe\`, or \`mshta.exe\` spawning encoded PowerShell is an immediate escalation.
+
+## 3. Suspicious Scheduled Task Persistence (T1053.005)
+
+Establishing persistence via \`schtasks.exe\` executing binaries out of user-writable directories (\`\\Users\\Public\`, \`\\AppData\\Local\\Temp\`, \`\\ProgramData\`) is a classic post-exploitation move:
+
+\`\`\`kql
+// Defender XDR: DeviceProcessEvents — schtasks creating tasks pointing to user-writable paths
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where FileName =~ "schtasks.exe"
+| where ProcessCommandLine has "/create"
+| where ProcessCommandLine has_any ("\\\\AppData\\\\", "\\\\Temp\\\\", "\\\\Users\\\\Public\\\\", "powershell", "cmd.exe", "wscript", "mshta")
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, ProcessCommandLine
+| sort by Timestamp desc
+\`\`\`
+
+## 4. Multi-Country Sign-Ins Inside a Short Window (T1078)
+
+Valid credential or session-token theft often shows up as the same identity authenticating from two distinct countries within an hour:
+
+\`\`\`kql
+// Sentinel: SigninLogs — same user authenticating from 2+ countries within 1h
+SigninLogs
+| where TimeGenerated > ago(24h)
+| where ResultType == "0"
+| extend Country = tostring(LocationDetails.countryOrRegion)
+| where isnotempty(Country)
+| summarize Countries = make_set(Country), IPs = make_set(IPAddress), CountryCount = dcount(Country)
+    by UserPrincipalName, bin(TimeGenerated, 1h)
+| where CountryCount >= 2
+| sort by TimeGenerated desc
+\`\`\`
+
+**Tuning note:** Corporate VPNs, Apple Private Relay, and split-tunneling create noisy hits here. Enrich with ASN / corporate egress allowlists and check whether the sign-in used an existing refresh token vs. fresh MFA.
+
+## Detection Engineering Checklist
+
+| Step | Question to Answer Before Promoting a Hunt to an Alert |
+|---|---|
+| Signal | Does the query correlate *behavior* (e.g., failure + success) rather than a single noisy event? |
+| Mapping | Which MITRE ATT&CK tactic and technique does this validate? |
+| Noise | What legitimate admin tools or VPN ranges will trigger this in week one? |
+| Response | What exact pivot fields (\`DeviceName\`, \`IPAddress\`, \`InitiatingProcessFileName\`) does a Tier-1 analyst need immediately? |
+
+Writing KQL regularly changed how I approach offensive testing too: once you know exactly which process trees and identity anomalies stand out in telemetry, you immediately understand why noisy payloads get caught in minutes.
+`,
+  },
+  {
+    slug: "bluetooth-attack-surface-analysis-kali-linux",
+    title: "Mapping the Bluetooth Attack Surface of Consumer Earbuds on Kali Linux",
+    desc: "A hands-on wireless hardware lab inspecting Classic Bluetooth and BLE profiles on personal earbuds using Kali Linux, bluetoothctl, SDP enumeration, and RFCOMM/HFP AT commands.",
+    publishedAt: "2026-08-19",
+    readTime: "8 min read",
+    domain: "offensive",
+    tags: ["wireless", "hardware", "kali linux"],
+    featured: false,
+    content: `
+> **Scope:** This hardware exercise was performed exclusively on my own personal earbuds in an isolated home lab. Never probe, pair with, or fuzz Bluetooth devices you do not own.
+
+Most of my day-to-day security work sits in TCP/IP networks, web apps, and cloud databases. I wanted to step outside IP-based protocols and examine what a real consumer wireless peripheral actually exposes over the air — so I pointed Kali Linux's BlueZ stack at my own earbuds.
+
+## Why Bluetooth Is an Interesting Attack Surface
+
+Bluetooth is actually two distinct protocol stacks sharing the 2.4 GHz band:
+
+- **Bluetooth Classic (BR/EDR):** Used for audio streaming (**A2DP**), media control (**AVRCP**), and voice/telephony (**HFP/HSP**), carried over L2CAP and serial-like **RFCOMM** channels.
+- **Bluetooth Low Energy (BLE):** Used for companion apps, battery telemetry, and firmware updates over **GATT** services and characteristics.
+
+Because earbuds are designed to pair quickly with phones and laptops with no screen or keyboard, they frequently rely on **Just Works** pairing (no PIN confirmation) and expose legacy AT-command parsers over the Hands-Free Profile (HFP).
+
+## Step 1: Discovery and Device Profiling with \`bluetoothctl\`
+
+Starting with Kali's \`bluetoothctl\` interactive shell, I put the earbuds into pairing mode and inspected their advertised metadata:
+
+\`\`\`bash
+sudo systemctl start bluetooth
+bluetoothctl
+[bluetooth]# power on
+[bluetooth]# scan on
+# Wait for target MAC address, then stop scan
+[bluetooth]# scan off
+[bluetooth]# info AA:BB:CC:DD:EE:FF
+\`\`\`
+
+\`info\` immediately reveals the device class, whether it exposes Classic vs. BLE, its advertised UUIDs, and whether bonding/pairing is currently active.
+
+## Step 2: Enumerating Services and RFCOMM Channels (SDP)
+
+Every Classic Bluetooth device runs a **Service Discovery Protocol (SDP)** database listing which profiles live on which RFCOMM channel numbers:
+
+\`\`\`bash
+# Enumerate exposed Classic Bluetooth profiles and RFCOMM channels
+sdptool browse AA:BB:CC:DD:EE:FF
+\`\`\`
+
+On consumer audio peripherals, you typically see:
+
+| Profile | UUID | Purpose | Security Relevance |
+|---|---|---|---|
+| A2DP Sink | \`0x110B\` | Audio playback | Audio injection if unauthorized pairing succeeds |
+| AVRCP | \`0x110E\` | Play / pause / volume control | Media state manipulation |
+| Hands-Free (HFP) | \`0x111E\` | Call audio & AT commands | Legacy parser surface (AT command handling, battery/dial triggers) |
+| Serial Port / Vendor SPP | Custom UUID | Companion app control & OTA updates | Potential unauthenticated config or firmware update surface |
+
+## Step 3: Inspecting RFCOMM and HFP AT Commands
+
+The Hands-Free Profile speaks plain-text **AT commands** over an RFCOMM serial channel (originally inherited from dial-up modems). Once paired with my own device, binding an RFCOMM channel lets you observe how the earbuds negotiate capabilities:
+
+\`\`\`bash
+# Bind paired device's HFP RFCOMM channel (example channel 1)
+sudo rfcomm bind 0 AA:BB:CC:DD:EE:FF 1
+
+# Observe HFP negotiation / AT command traffic cleanly with btmon in another terminal
+sudo btmon
+\`\`\`
+
+Watching \`btmon\` while connecting shows the real handshake: \`AT+BRSF\` (supported features), \`AT+CIND\` (call/signal/battery indicators), \`AT+CMER\` (event reporting), and vendor-specific extensions like \`AT+IPHONEACCEV\` or \`AT+XAPL\` for battery reporting.
+
+## What Makes Consumer Audio Devices Vulnerable in Practice
+
+Working through the actual protocol handshakes highlighted three concrete security lessons:
+
+1. **Pairing state is the primary trust boundary.** Devices that automatically re-enter discoverable/Just Works pairing mode when their primary phone is out of range create a short physical-proximity hijack window.
+2. **Legacy command parsers live inside tiny MCUs.** HFP AT parsers and vendor SPP protocols are written in C on constrained firmware — historically a fertile ground for buffer overflows, unexpected command execution, or forced call/assistant triggers.
+3. **Observability starts with \`btmon\`.** Just like Wireshark demystifies TCP/HTTP, running \`btmon\` (and exporting BTSnoop captures into Wireshark) turns "wireless magic" into readable frames.
+
+## Takeaways
+
+Stepping down to the Bluetooth stack reinforced the same habit I rely on in web and network security: enumerate what is actually advertised, read the raw protocol exchange (\`btmon\` / Wireshark), and verify where authentication boundaries truly live instead of assuming defaults are safe.
+`,
+  },
+  {
     slug: "building-a-production-mail-server-on-kali-linux",
     title: "Building a Production Mail Server on Kali Linux from Scratch",
     desc: "A full walkthrough: Postfix setup, Brevo relay configuration, DKIM key generation, SPF/DMARC record publishing, and testing deliverability — all on a custom domain.",
     publishedAt: "2026-06-29",
     readTime: "12 min read",
+    domain: "infra",
     tags: ["smtp", "infrastructure", "kali linux"],
-    featured: true,
+    featured: false,
     content: `
 ## Why Build a Mail Server?
 
@@ -237,9 +727,9 @@ All three passed. Zero emails landed in spam.
 
 After the full setup:
 
-- **SPF**: Pass ✅
-- **DKIM**: Pass ✅
-- **DMARC**: Pass ✅
+- **SPF**: Pass
+- **DKIM**: Pass
+- **DMARC**: Pass
 - **Deliverability**: 100% inbox rate across Gmail, Outlook, and ProtonMail
 - **Spam folder**: 0/20 test emails
 
@@ -262,8 +752,6 @@ Building a mail server from scratch demystifies the single most-used protocol on
 4. **DNS propagation is slow** — Record changes can take 5 minutes to 48 hours. Patience matters.
 
 The full config is reproducible in under an hour on a fresh Kali install. Every command, every DNS record, every test — documented and repeatable.
-
-Next up: DKIM key rotation, DMARC reporting dashboards, and what happens when you deliberately misconfigure each record to study failure modes.
 `,
   },
   {
@@ -272,6 +760,7 @@ Next up: DKIM key rotation, DMARC reporting dashboards, and what happens when yo
     desc: "Setting up GoPhish, crafting convincing lure emails, building credential-capture landing pages, and what the data tells you about human vulnerability.",
     publishedAt: "2026-06-25",
     readTime: "9 min read",
+    domain: "offensive",
     tags: ["phishing", "red team", "gophish"],
     featured: false,
     content: `
@@ -381,7 +870,6 @@ My lab run — 45 targets, all mailboxes I control — came out like this:
 ## What I Learned
 
 A 53% credential-submission rate against a *plausible* login page is uncomfortable — and that's with a self-aware audience in a lab. It's tempting to think "no one would click that"; the dashboard says otherwise. The infrastructure gets your mail delivered; the *content* gets your click and the submission.
-
 `,
   },
   {
@@ -390,6 +878,7 @@ A 53% credential-submission rate against a *plausible* login page is uncomfortab
     desc: "Not just definitions — a practical look at how email authentication works at the packet level, and what happens when each record is misconfigured.",
     publishedAt: "2026-06-20",
     readTime: "10 min read",
+    domain: "infra",
     tags: ["dns", "email security", "smtp"],
     featured: false,
     content: `

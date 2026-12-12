@@ -199,7 +199,7 @@ export function Experience() {
         <div className="space-y-6">
           {experience.map((exp, i) => (
             <ExperienceCard
-              key={exp.date}
+              key={`${exp.date}-${exp.title}`}
               exp={exp}
               index={i}
             />

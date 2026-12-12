@@ -1,6 +1,7 @@
 import Image from "next/image"
 import { AnimatedSection } from "./AnimatedSection"
-import { socialLinks } from "@/lib/data"
+import { projects, socialLinks } from "@/lib/data"
+import { getPublishedPosts } from "@/lib/blog"
 
 function AvatarCard() {
   return (
@@ -27,7 +28,7 @@ function CVButton() {
   return (
     <a
       href="/vincent-iwuno-cv.pdf"
-      download="Vincent_Iwuno_CV.pdf"
+      download="Vincent_Iwuno_Cybersecurity_CV.pdf"
       className="group relative inline-flex items-center gap-3 px-6 py-3.5 rounded-lg overflow-hidden no-underline
         bg-[var(--accent)] text-white
         shadow-[0_0_20px_rgba(108,92,231,0.25),0_4px_16px_rgba(0,0,0,0.3)]
@@ -49,7 +50,7 @@ function CVButton() {
       </svg>
 
       <span className="relative z-10 font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.08em]">
-        download cv
+        download cybersecurity cv
       </span>
 
       {/* PDF badge */}
@@ -61,6 +62,9 @@ function CVButton() {
 }
 
 export function About() {
+  const projectCount = String(projects.length).padStart(2, "0")
+  const postCount = String(getPublishedPosts().length).padStart(2, "0")
+
   return (
     <section id="about" className="py-[120px] px-6 md:px-12 bg-[var(--bg-surface)]">
       <AnimatedSection>
@@ -73,43 +77,51 @@ export function About() {
         <div>
           <AnimatedSection delay={0.1}>
             <h2 className="text-[clamp(36px,5vw,56px)] font-extrabold tracking-[-2px] leading-[1.05] mb-12">
-              Who am
-              <br />I?
+              Builder &amp;
+              <br />Breaker.
             </h2>
           </AnimatedSection>
 
           <AnimatedSection delay={0.2}>
             <div className="space-y-5 mb-10">
               <p className="text-base text-[var(--text-secondary)] leading-[2]">
-                I&apos;m Vincent Iwuno — I go by 0xVince online. Based in Nigeria, currently
-                a CS student, but most of what I actually know I picked up outside class:
-                breaking things on purpose, then figuring out why they broke.
+                I&apos;m Vincent Iwuno (0xVince) — a Computer Science undergraduate at Lagos State
+                University (4.58 / 5.0 CGPA) and{" "}
+                <strong className="text-[var(--text-primary)] font-semibold">
+                  Microsoft Certified: Security Operations Analyst Associate (SC-200)
+                </strong>
+                . I work across both sides of security: defensive operations and offensive testing.
               </p>
               <p className="text-base text-[var(--text-secondary)] leading-[2]">
-                Security is where most of my free time goes right now — pentesting, network
-                stuff, setting up infrastructure the hard way on Kali instead of just reading
-                about it. I&apos;d rather spend a weekend debugging DNS records than watch
-                another tutorial.
+                Instead of staying purely theoretical, I build open-source security tools with real
+                tests and safety boundaries — including{" "}
+                <strong className="text-[var(--text-primary)] font-semibold">SOAR-lite</strong>{" "}
+                (human-in-the-loop incident response, 382 tests),{" "}
+                <strong className="text-[var(--text-primary)] font-semibold">supa-scan</strong>{" "}
+                (SQL AST auditing for Supabase RLS &amp; secrets, 115+ tests), and{" "}
+                <strong className="text-[var(--text-primary)] font-semibold">SecureOps MCP</strong>{" "}
+                (local-first AI code auditing).
               </p>
               <p className="text-base text-[var(--text-secondary)] leading-[2]">
-                I also build full-stack apps — that&apos;s actually where I started, before
-                security pulled me in. Reverse engineering scratches the same itch: take it
-                apart, see what&apos;s actually happening under the abstraction.
+                Because I also ship production web and mobile software (Next.js, React Native,
+                Flutter, Supabase), I read application code as comfortably as I read SIEM logs —
+                spotting broken auth, missing RLS, and injection paths before attackers do.
               </p>
               <p className="text-base text-[var(--text-secondary)] leading-[2]">
-                Right now I&apos;m grinding CTFs, building real (not toy) infrastructure
-                projects, and working toward some offensive security certs.
+                Currently open to remote cybersecurity internships, SOC analyst, application
+                security, security engineering, and penetration testing roles.
               </p>
             </div>
           </AnimatedSection>
 
           {/* Stats row */}
           <AnimatedSection delay={0.25}>
-            <div className="flex gap-10 mb-10 py-6 border-y border-[var(--border-subtle)]">
+            <div className="flex flex-wrap gap-8 sm:gap-10 mb-10 py-6 border-y border-[var(--border-subtle)]">
               {[
-                { value: "06", label: "Projects" },
-                { value: "5+", label: "Categories" },
-                { value: "2", label: "Platforms" },
+                { value: projectCount, label: "Projects" },
+                { value: postCount, label: "Writeups" },
+                { value: "SC-200", label: "Microsoft Cert" },
+                { value: "4.58", label: "B.Sc. CGPA" },
               ].map((stat) => (
                 <div key={stat.label}>
                   <div className="text-2xl font-extrabold text-[var(--text-primary)] tracking-[-1px]">
@@ -140,10 +152,10 @@ export function About() {
             </div>
 
             {/* CV download row */}
-            <div className="flex items-center gap-4 pt-2">
+            <div className="flex items-center gap-4 pt-2 flex-wrap">
               <CVButton />
               <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-tertiary)] tracking-[0.1em]">
-                updated{" "}
+                cybersecurity edition ·{" "}
                 <span className="text-[var(--text-secondary)]">2026</span>
               </span>
             </div>

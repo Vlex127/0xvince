@@ -1,4 +1,10 @@
+import { projects } from "@/lib/data"
+import { getPublishedPosts } from "@/lib/blog"
+
 export function Hero() {
+  const projectCount = String(projects.length).padStart(2, "0")
+  const postCount = String(getPublishedPosts().length).padStart(2, "0")
+
   return (
     <section
       id="hero"
@@ -28,14 +34,14 @@ export function Hero() {
         <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 mb-8 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)]/60">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
           <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-secondary)] tracking-[0.18em] lowercase">
-            available for work · remote
+            open to security internships &amp; roles · remote
           </span>
         </div>
 
         {/* Role label */}
         <p className="font-[family-name:var(--font-mono)] text-xs text-[var(--accent-light)] tracking-[0.22em] lowercase mb-6 flex items-center gap-3">
           <span className="w-8 h-px bg-[var(--accent-light)]" />
-          penetration tester &amp; ctf player
+          security engineer · soc analyst · pentester
         </p>
 
         {/* Name */}
@@ -48,19 +54,20 @@ export function Hero() {
         <p className="font-[family-name:var(--font-mono)] text-xs text-[var(--text-tertiary)] tracking-[0.2em] mb-8">
           <span className="text-[var(--accent-light)]/60">alias</span>{" "}
           <span className="text-[var(--text-secondary)]">0xVince</span>
-          <span className="text-[var(--text-tertiary)]/40 ml-3"># {`{`} offensive security {`}`}</span>
+          <span className="text-[var(--text-tertiary)]/40 ml-3"># {`{`} secops · appsec · offensive {`}`}</span>
         </p>
 
         {/* Static tagline */}
-        <p className="font-[family-name:var(--font-mono)] text-sm text-[var(--text-secondary)] leading-[1.9] max-w-[500px] mb-4">
+        <p className="font-[family-name:var(--font-mono)] text-sm text-[var(--text-secondary)] leading-[1.9] max-w-[540px] mb-4">
           <span className="text-[var(--accent-light)]/50">$</span>{" "}
-          breaking systems to build better ones.
+          breaking systems to defend and build stronger ones.
         </p>
 
         {/* Descriptor */}
-        <p className="text-sm text-[var(--text-tertiary)] leading-[1.8] max-w-[420px] mb-12">
-          I research attack surfaces, exploit vulnerabilities responsibly, and build tools
-          that make the web harder to break — for everyone else.
+        <p className="text-sm text-[var(--text-tertiary)] leading-[1.85] max-w-[520px] mb-12">
+          Microsoft SC-200 certified security practitioner and full-stack builder. I ship tested
+          incident-response and AppSec tooling, hunt threats with KQL, and test web and network
+          attack surfaces offensively.
         </p>
 
         {/* CTAs */}
@@ -69,14 +76,15 @@ export function Hero() {
             href="#projects"
             className="group inline-flex items-center gap-2.5 px-8 py-4 font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.06em] no-underline rounded-md bg-[var(--accent)] text-white shadow-[0_0_24px_rgba(108,92,231,0.3),0_4px_16px_rgba(0,0,0,0.3)] transition-all duration-300 hover:shadow-[0_0_36px_rgba(108,92,231,0.5),0_8px_32px_rgba(0,0,0,0.4)] hover:-translate-y-0.5"
           >
-            view my work{" "}
+            view security projects{" "}
             <span className="transition-transform duration-300 group-hover:translate-x-1 inline-block">→</span>
           </a>
           <a
-            href="#contact"
-            className="group inline-flex items-center gap-2.5 px-8 py-4 font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.06em] no-underline rounded-md bg-transparent text-[var(--text-primary)] border border-[var(--border-default)] transition-all duration-300 hover:border-[var(--accent-light)] hover:text-[var(--accent-light)] hover:-translate-y-0.5"
+            href="/vincent-iwuno-cv.pdf"
+            download="Vincent_Iwuno_Cybersecurity_CV.pdf"
+            className="group inline-flex items-center gap-2.5 px-7 py-4 font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.06em] no-underline rounded-md bg-transparent text-[var(--text-primary)] border border-[var(--border-default)] transition-all duration-300 hover:border-[var(--accent-light)] hover:text-[var(--accent-light)] hover:-translate-y-0.5"
           >
-            get in touch
+            download cv (pdf)
           </a>
           <a
             href="https://github.com/Vlex127"
@@ -92,8 +100,8 @@ export function Hero() {
       {/* ── STATS ── */}
       <div className="hidden lg:flex absolute right-12 bottom-24 flex-col gap-8 z-10">
         {[
-          { num: "06", suffix: "", label: "projects shipped" },
-          { num: "5", suffix: "+", label: "ctf categories" },
+          { num: projectCount, suffix: "", label: "security projects" },
+          { num: postCount, suffix: "", label: "technical writeups" },
           { num: "#1", suffix: "", label: "nigeria on hackerdna" },
         ].map((stat) => (
           <div key={stat.label} className="text-right group cursor-default">

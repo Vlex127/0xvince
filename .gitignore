@@ -46,3 +46,7 @@ next-env.d.ts
 # local tool settings
 /.qoder/
 
+
+# personal documents (not served, keep out of public repo)
+/resume/
+/preview/
