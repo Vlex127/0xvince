@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s | 0xVince",
   },
   description:
-    "Microsoft SC-200 certified cybersecurity practitioner and full-stack builder. Author of SOAR-lite, supa-scan, and SecureOps MCP. Open to remote cybersecurity internships, SOC, AppSec, and pentesting roles.",
+    "Microsoft SC-200 certified cybersecurity practitioner and full-stack builder. Author of SOAR-lite, supa-scan, SecureOps MCP, and Pulse (Rust). Open to remote cybersecurity internships, SOC, AppSec, and systems roles.",
   keywords: [
     "cybersecurity",
     "SOC analyst",
@@ -169,7 +169,8 @@ const jsonLd = [
       "PostgreSQL & Supabase Row-Level Security",
       "Penetration Testing & OWASP Top 10",
       "Network & Email Security (SPF / DKIM / DMARC)",
-      "Python & TypeScript Security Automation",
+      "Python, Rust & TypeScript Security Automation",
+      "Linux Systems & Telemetry (/proc, systemd, SQLite WAL)",
       "Kali Linux",
     ],
     hasOccupation: {

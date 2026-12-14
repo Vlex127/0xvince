@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0c12"/>
+      <stop offset="1" stop-color="#17141f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1200" height="42" fill="#0d0d16"/>
+  <circle cx="26" cy="21" r="7" fill="#ff5f57"/>
+  <circle cx="50" cy="21" r="7" fill="#febc2e"/>
+  <circle cx="74" cy="21" r="7" fill="#28c840"/>
+  <text x="600" y="27" text-anchor="middle" fill="#555" font-family="monospace" font-size="15" font-weight="bold">pulse — linux telemetry &amp; anomaly dashboard (127.0.0.1:8080)</text>
+
+  <text x="60" y="108" fill="#fbbf24" font-family="monospace" font-size="24" font-weight="bold">PULSE — RUST LINUX TELEMETRY MONITOR</text>
+  <text x="60" y="142" fill="#8a8a9a" font-family="monospace" font-size="17">10s /proc + smaps_rollup PSS · memory PSI &amp; swap I/O · SQLite WAL · leak &amp; crash recovery</text>
+
+  <!-- Coverage bar panel -->
+  <rect x="60" y="176" width="1080" height="82" rx="10" fill="#0f101a" stroke="#25273d"/>
+  <text x="88" y="206" fill="#cbd5e1" font-family="monospace" font-size="14" font-weight="bold">5-way time-window coverage (24h · gap-aware)</text>
+  <rect x="88" y="220" width="530" height="16" rx="4" fill="#34d399"/>
+  <rect x="622" y="220" width="488" height="16" rx="4" fill="#60a5fa"/>
+  <text x="88" y="250" fill="#34d399" font-family="monospace" font-size="12">monitored 51% (12.2h)</text>
+  <text x="622" y="250" fill="#60a5fa" font-family="monospace" font-size="12">suspended 49% (11.8h · curve broken across gap)</text>
+
+  <!-- Telemetry chart card -->
+  <rect x="60" y="278" width="690" height="210" rx="12" fill="#0d0e18" stroke="#25273d"/>
+  <text x="88" y="308" fill="#8a8a9a" font-family="monospace" font-size="14" font-weight="bold">CPU · RAM (PSS) · Memory PSI · Swap I/O</text>
+  <line x1="88" y1="452" x2="720" y2="452" stroke="#1e2235" stroke-width="1"/>
+  <line x1="88" y1="395" x2="720" y2="395" stroke="#1e2235" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="88" y1="340" x2="720" y2="340" stroke="#1e2235" stroke-width="1" stroke-dasharray="4 4"/>
+  <!-- Suspend gap block -->
+  <rect x="350" y="322" width="185" height="130" fill="#172038" opacity="0.65"/>
+  <text x="442" y="392" text-anchor="middle" fill="#60a5fa" font-family="monospace" font-size="12" font-weight="bold">SUSPENDED · GAP</text>
+  <!-- Pre-suspend lines -->
+  <polyline points="88,430 130,398 175,382 220,372 265,368 310,360 350,355" fill="none" stroke="#a29bfe" stroke-width="2.5"/>
+  <polyline points="88,442 130,432 175,412 220,425 265,405 310,390 350,418" fill="none" stroke="#34d399" stroke-width="2"/>
+  <polyline points="88,420 130,385 175,365 220,352 265,346 310,342 350,348" fill="none" stroke="#fbbf24" stroke-width="2"/>
+  <!-- Post-suspend lines -->
+  <polyline points="535,362 580,358 625,350 670,346 720,344" fill="none" stroke="#a29bfe" stroke-width="2.5"/>
+  <polyline points="535,410 580,396 625,420 670,388 720,402" fill="none" stroke="#34d399" stroke-width="2"/>
+  <polyline points="535,352 580,348 625,340 670,338 720,335" fill="none" stroke="#fbbf24" stroke-width="2"/>
+
+  <!-- Right architecture panel -->
+  <rect x="774" y="278" width="366" height="210" rx="12" fill="#0d0e18" stroke="#25273d"/>
+  <text x="802" y="310" fill="#fbbf24" font-family="monospace" font-size="15" font-weight="bold">engine highlights</text>
+  <text x="802" y="344" fill="#cbd5e1" font-family="monospace" font-size="13">• /proc/&lt;pid&gt;/smaps_rollup PSS</text>
+  <text x="802" y="372" fill="#cbd5e1" font-family="monospace" font-size="13">• Monotonic memory leak detector</text>
+  <text x="802" y="400" fill="#cbd5e1" font-family="monospace" font-size="13">• Rolling median/MAD baselines</text>
+  <text x="802" y="428" fill="#cbd5e1" font-family="monospace" font-size="13">• SIGKILL + crash WAL recovery</text>
+  <text x="802" y="456" fill="#cbd5e1" font-family="monospace" font-size="13">• Loopback TcpListener (Host/Origin)</text>
+
+  <!-- Footer strip -->
+  <rect x="60" y="510" width="1080" height="100" rx="12" fill="#18150f" stroke="#3c3119"/>
+  <text x="90" y="552" fill="#fbbf24" font-family="monospace" font-size="20" font-weight="bold">40 cargo tests · 0 clippy warnings · zero web frameworks</text>
+  <text x="90" y="588" fill="#64748b" font-family="monospace" font-size="16">Rust · SQLite WAL · systemd · Linux /proc &amp; PSI · HTML5 Canvas · MIT Open Source</text>
+</svg>

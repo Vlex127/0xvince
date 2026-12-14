@@ -98,9 +98,11 @@ export function About() {
                 <strong className="text-[var(--text-primary)] font-semibold">SOAR-lite</strong>{" "}
                 (human-in-the-loop incident response, 382 tests),{" "}
                 <strong className="text-[var(--text-primary)] font-semibold">supa-scan</strong>{" "}
-                (SQL AST auditing for Supabase RLS &amp; secrets, 115+ tests), and{" "}
+                (SQL AST auditing for Supabase RLS &amp; secrets, 115+ tests),{" "}
                 <strong className="text-[var(--text-primary)] font-semibold">SecureOps MCP</strong>{" "}
-                (local-first AI code auditing).
+                (local-first AI code auditing), and{" "}
+                <strong className="text-[var(--text-primary)] font-semibold">Pulse</strong>{" "}
+                (single-binary Rust &amp; SQLite Linux telemetry monitor).
               </p>
               <p className="text-base text-[var(--text-secondary)] leading-[2]">
                 Because I also ship production web and mobile software (Next.js, React Native,

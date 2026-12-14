@@ -12,6 +12,7 @@ Computer Science undergraduate (Lagos State University, 4.58/5.0 CGPA), Microsof
 - SOAR-lite (github.com/Vlex127/Soar-lite) — Self-hosted FastAPI + SQLite incident response engine with journald ingestion, VirusTotal/AbuseIPDB enrichment (24h cache, fail-safe backoff), YAML playbooks, HMAC-signed human-in-the-loop approvals, and a privilege-separated root nftables helper (382 automated tests, MIT)
 - supa-scan (github.com/Vlex127/supa-scan) — Parser-based (libpg-query) Supabase RLS and secret scanner with masked evidence, deterministic JSON and SARIF 2.1.0 output, and a SHA-pinned GitHub Action (115+ automated tests, MIT)
 - SecureOps MCP (github.com/Vlex127/secureops-mcp) — Local-first Model Context Protocol security auditing server combining Regex, Python AST, File, and Dependency analyzers with path-traversal protection and SARIF v2.1.0 export
+- Pulse (github.com/Vlex127/pulse) — Single-binary Linux system monitor in Rust and SQLite WAL with /proc smaps_rollup PSS memory attribution, PSI/swap I/O tracking, monotonic leak detection, journald crash recovery, offline HTML5 Canvas dashboards, and a hardened loopback-only TcpListener UI (40 cargo tests, 0 clippy warnings, MIT)
 - Custom SMTP Mail Server — Postfix + Brevo smarthost relay with aligned SPF, OpenDKIM, and DMARC (100% inbox rate, 0/20 spam)
 - GoPhish Simulation & Telemetry Lab — Isolated GoPhish deployment run exclusively on self-owned test mailboxes to study SMTP authentication, tracking pixels, link rewriting, and defensive log indicators
 
